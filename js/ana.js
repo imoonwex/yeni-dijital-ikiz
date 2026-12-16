@@ -42,7 +42,7 @@ function updateUi() {
   if (html !== sonUyari) { $("#alerts").innerHTML = html; sonUyari = html; }
 
   sahneGuncelle(o);
-  if (window.grafikGuncelle) grafikGuncelle(o);
+  grafikGuncelle(o); verimGuncelle(o);
   while (S.olay.length) { const b = S.olay.shift(); toast(b.metin, b.tur === "bilgi" ? 2600 : 4500); }
 }
 
@@ -52,7 +52,8 @@ document.querySelectorAll(".tab").forEach((tb) => tb.addEventListener("click", (
     const on = x === tb; x.setAttribute("aria-selected", on);
     document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
   });
-  if (tb.id === "tb2" && window.grafikGoster) grafikGoster();
+  if (tb.id === "tb2") grafikGoster();
+  if (tb.id === "tb4") verimGoster();
 }));
 
 /* ---------- menü: tema (seçim tarayıcıda saklanır) ---------- */
@@ -72,7 +73,7 @@ $("#themeSeg").addEventListener("click", (e) => {
   document.documentElement.setAttribute("data-theme", b.dataset.th);
   try { localStorage.setItem(TEMA_KEY, b.dataset.th); } catch (e2) {}
   syncMenu();
-  if (window.grafikTema) grafikTema();
+  grafikTema(); verimTema();
 });
 
 /* ---------- konsol: zaman hızı, kronometre, şebeke gerilimi, Canlı ---------- */
@@ -87,7 +88,7 @@ $("#vSeg").addEventListener("click", (e) => {
   document.querySelectorAll("#vSeg button").forEach((x) => x.classList.toggle("on", x === b));
   motorlamaOnbellek.clear();
   toast("Şebeke gerilimi: " + S.V_LL + " V (L-L)");
-  if (window.grafikGoster) grafikGoster();
+  grafikGoster(); verimGoster();
 });
 $("#btnEn").addEventListener("click", () => { S.en.run = !S.en.run; updateUi(); });
 $("#btnEnReset").addEventListener("click", () => { S.en = { run: false, t: 0, Wh: 0, VArh: 0 }; updateUi(); });
@@ -121,11 +122,12 @@ window.__ikiz = { S, VERI, MODEL: window.MODEL, EYLEM, step, tick, ozet };
 sahneKur();
 
 renderModelNotlari(); kayitlarKur(); updateUi();
-veriYukle().then(() => { renderModelNotlari(); if (window.grafikVeriDegisti) grafikVeriDegisti(); });
+veriYukle().then(() => { renderModelNotlari(); grafikVeriDegisti(); });
 requestAnimationFrame(frame);
 
 /* ---------- adresle sekme açma: index.html#notlar gibi ---------- */
 const SEKME_ADRES = { konu: "tb1", grafikler: "tb2", tablo: "tb3", verim: "tb4", notlar: "tb5" };
+// Konu anlatımı içindeki bağlantılar (#k-…) sekme değiştirmez, yalnız kaydırır
 function adrestenSekme() { const id = SEKME_ADRES[location.hash.slice(1)]; if (id) $("#" + id).click(); }
 window.addEventListener("hashchange", adrestenSekme);
 adrestenSekme();

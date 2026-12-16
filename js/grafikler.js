@@ -379,6 +379,6 @@ function grafikTema() {
   if (GR.kuruldu === true) { Object.values(GR.c).forEach((ch) => ch.destroy()); GR.c = {}; GR.kuruldu = false; }
   if (sekmeAcik()) grafikGoster();
 }
-function grafikVeriDegisti() { GR.egri = null; if (sekmeAcik()) grafikGoster(); }
+function grafikVeriDegisti() { GR.egri = null; if (sekmeAcik()) grafikGoster(); if (window.verimVeriDegisti) verimVeriDegisti(); }
 window.grafikGoster = grafikGoster; window.grafikGuncelle = grafikGuncelle;
 window.grafikTema = grafikTema; window.grafikVeriDegisti = grafikVeriDegisti;

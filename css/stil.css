@@ -286,3 +286,22 @@ table.kayit td:last-child, table.kayit td:nth-child(2), table.kayit th:last-chil
 /* sayısal tablolar (grafik verisi): ilk sütun sola, diğerleri sağa */
 table.tbl.sayisal td:nth-child(n), table.tbl.sayisal th:nth-child(n) { text-align: right; white-space: nowrap; }
 table.tbl.sayisal td:first-child, table.tbl.sayisal th:first-child { text-align: left; }
+
+/* ---------- Verim ---------- */
+.chain.kartlar { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 14px; }
+.chain.kartlar .node::after { display: none; }
+.chain.kartlar .node { border-bottom: 0; }
+#tp4 > .graf-kart { margin-bottom: 14px; }
+.graf-izgara.iki { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 14px; }
+.verim-not h3 { margin: 4px 0 8px; font-size: 1rem; }
+.verim-not ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 4px; font-size: .92rem; }
+@media (max-width: 1020px) { .chain.kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chain.kartlar .node { border-right: 0; border-bottom: 1px solid var(--line); } .graf-izgara.iki { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Konu anlatımı ---------- */
+.konu { max-width: 980px; }
+.konu h3 { margin: 0 0 6px; font-size: 1.12rem; }
+.konu .formul { font-family: var(--font-data); background: var(--surface-2); border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 4px; margin: 6px 0; display: block; }
+.konu .dene { border: 1px dashed var(--accent); border-radius: 8px; padding: 6px 10px; font-size: .9rem; margin-top: 6px; }
+.konu nav ol { columns: 2; margin: 0; padding-left: 20px; }
+@media (max-width: 640px) { .konu nav ol { columns: 1; } }
+.chain.kartlar .k { text-transform: none; letter-spacing: .03em; font-size: .86rem; }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap">
-<link rel="stylesheet" href="css/stil.css?v=5">
+<link rel="stylesheet" href="css/stil.css?v=6">
 </head>
 <body>
 <header class="band">
@@ -110,7 +110,123 @@
       <button class="tab" role="tab" aria-selected="false" aria-controls="tp4" id="tb4">⚡ Verim</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tp5" id="tb5">🧮 Model notları</button>
     </div>
-    <div class="tabpanel" role="tabpanel" id="tp1" aria-labelledby="tb1"><p class="yakinda">Konu anlatımı Aşama 6'da eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp1" aria-labelledby="tb1">
+      <div class="notlar konu">
+        <nav aria-label="Konu başlıkları">
+          <ol>
+            <li><a href="#k-set">Rüzgâr santrali ve deney seti</a></li>
+            <li><a href="#k-alan">Döner alan ve senkron hız</a></li>
+            <li><a href="#k-kayma">Kayma ve çalışma bölgeleri</a></li>
+            <li><a href="#k-q">Jeneratör neden reaktif güç çeker?</a></li>
+            <li><a href="#k-bag">Şebekeye bağlama ve yumuşak yolverici</a></li>
+            <li><a href="#k-ust">Senkronüstü ve senkronaltı çalışma</a></li>
+            <li><a href="#k-komp">Kompanzasyon</a></li>
+            <li><a href="#k-isaret">Analizörde işaretler ve fazör</a></li>
+            <li><a href="#k-verim">Verim ve kayıplar</a></li>
+            <li><a href="#k-koruma">Korumalar</a></li>
+          </ol>
+        </nav>
+
+        <section id="k-set">
+          <h3>1. Rüzgâr santrali ve deney seti</h3>
+          <p>Sabit hızlı rüzgâr türbinlerinin pek çoğunda sincap kafesli asenkron (indüksiyon) jeneratör kullanılır: türbin, dişli kutusu üzerinden jeneratörü döndürür, jeneratör doğrudan şebekeye bağlıdır.
+            AEL-WPPI setinde rüzgâr ve türbin yerine bir <b>tahrik motoru</b> vardır: N-VVCA2K frekans konvertörü bu motorun hızını ayarlar. Potansiyometreyi saat yönünde çevirmek "rüzgârın artması" demektir.</p>
+          <p>Güç zinciri: rüzgâr (tahrik motoru, 1,5 kW) → mil kaplini → indüksiyon jeneratörü (1,1 kW, 4 kutup) → N-EALD şebeke analizörü → N-ARS yolverici (faz başına 3 × 33 Ω) → N-MPS termik koruma → N-ALI01 → şebeke (3 faz, 50 Hz).
+            N-CAR19T3 kondansatörleri jeneratör uçlarına paralel bağlanır.</p>
+        </section>
+
+        <section id="k-alan">
+          <h3>2. Döner alan ve senkron hız</h3>
+          <p>Statorun üç fazlı sargısı şebekeden beslenince, hava aralığında sabit hızla dönen bir manyetik alan oluşur. Bu alanın hızına <b>senkron hız</b> denir:</p>
+          <span class="formul">n<sub>s</sub> = 60 · f / p = 60 · 50 / 2 = 1500 rpm</span>
+          <p>(p: kutup çifti sayısı; bu jeneratörde p = 2.) Rotorda kalıcı mıknatıs ya da uyarma sargısı yoktur: rotor çubuklarında akım, ancak rotor alana göre <em>kayarsa</em>, yani n ≠ n<sub>s</sub> ise indüklenir.</p>
+        </section>
+
+        <section id="k-kayma">
+          <h3>3. Kayma ve çalışma bölgeleri</h3>
+          <span class="formul">s = (n<sub>s</sub> − n) / n<sub>s</sub></span>
+          <ul>
+            <li><b>0 &lt; s &lt; 1 (n &lt; 1500 rpm): motor.</b> Rotor alanın gerisinde kalır, makine şebekeden güç çekip mili döndürür.</li>
+            <li><b>s = 0 (n = 1500 rpm): senkron.</b> Rotor akımı ve tork sıfırdır; makine yalnız mıknatıslanma akımı ve kayıplar kadar güç çeker.</li>
+            <li><b>s &lt; 0 (n &gt; 1500 rpm): jeneratör.</b> Mil alanı geçer; tork ve güç yön değiştirir, makine mile verilen gücü şebekeye aktarır. Örneğin 1578 rpm'de s = (1500 − 1578)/1500 = −0,052 = −%5,2.</li>
+            <li><b>s &gt; 1 (rotor ters dönüyor): fren.</b> Bu sette kullanılmaz.</li>
+          </ul>
+          <p>Senkron hız civarında tork kaymayla yaklaşık doğru orantılıdır: birkaç yüzde kayma, nominal tork için yeterlidir. Bu yüzden asenkron jeneratörün hızı rüzgârla çok az değişir ("sabit hızlı" türbin).</p>
+          <p class="dene">İkizde dene: <a href="#grafikler">Grafikler</a> sekmesindeki tork–hız eğrisinde bölgeleri ve çalışma noktasını izleyin; hızı 1500 rpm'nin iki yanına götürün.</p>
+        </section>
+
+        <section id="k-q">
+          <h3>4. Jeneratör neden reaktif güç çeker?</h3>
+          <p>Asenkron makinenin manyetik alanını kuracak ayrı bir uyarma kaynağı yoktur; alan, statorun çektiği <b>mıknatıslanma akımıyla</b> kurulur. Bu akım gerilimden 90° geridedir: makine, motor da olsa jeneratör de olsa, şebekeden <b>reaktif güç (Q) çeker</b>.
+            Bu yüzden asenkron jeneratör şebekeye bağlanmadan (ya da kondansatörle uyarılmadan) gerilim üretemez. Kılavuz da bağlamadan önce jeneratör uçlarındaki gerilimin, kalıcı mıknatıslık dışında, sıfıra yakın olduğunu belirtir (s.62).</p>
+          <p>Kılavuz ölçümlerinde üretim sırasında makine 1400 VAr civarında reaktif güç çeker. Bu, ürettiği aktif güçten (≈ 900 W) fazladır ve güç faktörünü ≈ 0,53'e düşürür.</p>
+        </section>
+
+        <section id="k-bag">
+          <h3>5. Şebekeye bağlama ve yumuşak yolverici</h3>
+          <p>Bağlama anında makine mıknatıslanmamıştır; doğrudan bağlansaydı kısa süreli büyük bir akım ve tork darbesi olurdu. Bunu azaltmak için iki önlem alınır:</p>
+          <ol>
+            <li><b>Hızı senkron hıza getirmek:</b> konvertörle mil 1500 rpm'ye getirilir. Kayma sıfıra yakın olduğundan bağlantıda tork darbesi küçük kalır.</li>
+            <li><b>Seri dirençler:</b> N-ARS'nin OPEN/CLOSE butonu BREAKER'ı (KM1) kapatır; makine faz başına 99 Ω üzerinden bağlanır. START'a basınca CB1, CB2, CB3 dirençleri sırayla kısa devre eder (99 → 66 → 33 → 0 Ω).</li>
+          </ol>
+          <p>Kılavuzdaki ölçüm (s.62–66): dirençler devredeyken uç gerilimi faz başına ≈ 183 V, akım ≈ 1,2 A. Dirençlerde 3 × 1,2² × 99 ≈ 430 W ısı açığa çıkar; bu yüzden START'a hemen basılmalıdır.</p>
+          <p>Ayırma ters sırayla yapılır: N-ARS STOP → OPEN/CLOSE → N-VVCA2K STOP (s.68).</p>
+          <p class="dene">İkizde dene: hızı 1560 rpm'de bırakıp bağlayın: "senkron dışı bağlama" uyarısı ve akım darbesi görülür. Dirençleri 10 saniyeden uzun devrede bırakın: ısınma uyarısı gelir.</p>
+        </section>
+
+        <section id="k-ust">
+          <h3>6. Senkronüstü ve senkronaltı çalışma</h3>
+          <p><b>Senkronüstü (n &gt; 1500 rpm):</b> rüzgâr arttıkça kayma negatifleşir; jeneratör daha fazla aktif güç verir ve daha fazla reaktif güç çeker. Kılavuz (s.87):</p>
+          <ul>
+            <li>1578 rpm: P ≈ 908 W, Q ≈ −1412 VAr, I ≈ 2,6 A (nominal akım). Kılavuz bu hızı jeneratörün "doğru" çalışma hızı olarak verir.</li>
+            <li>1590 rpm (teorik nominal kayma, s = −0,06): P ≈ 1003 W, I ≈ 2,8 A. Akım nominali aşar; uzun sürerse N-MPS açar.</li>
+          </ul>
+          <p><b>Senkronaltı (n &lt; 1500 rpm):</b> makine motor olur; şebekeden aktif güç çeker ve tahrik motoru onu frenler. 1490 rpm'de P ≈ 307 W şebekeden çekilir, tork −%13'tür (s.99).
+            Hız daha da düşürülürse (≈ 1480 rpm altı) konvertör aşırı yük alarmı verir ve tahrik durur (s.100).</p>
+          <p class="dene">İkizde dene: CB3 kapandıktan sonra potansiyometreyi 1500 → 1578 rpm'ye çevirin; özet şeridinde modun "Senkronüstü"ye geçtiğini ve P'nin işaretinin değiştiğini izleyin.</p>
+        </section>
+
+        <section id="k-komp">
+          <h3>7. Kompanzasyon</h3>
+          <p>Makinenin ihtiyaç duyduğu reaktif gücü şebeke yerine yerel kondansatörler sağlayabilir. N-CAR19T3'te her kademe yıldız bağlı 3 × 7 µF'tır:</p>
+          <span class="formul">Q<sub>c</sub> = 3 · V<sub>LN</sub>² · 2πf · C = 3 · 219² · 2π·50 · 7 µF ≈ 318 VAr (380 V'ta, kademe başına)</span>
+          <p>Kademeler devreye girdikçe şebekeden çekilen reaktif güç ve hat akımı azalır, güç faktörü yükselir. Kılavuz, P = 400 W'ta (s.74): 0 kademe Q = −1253 VAr, cos φ = 0,30; 3 kademe Q = −311 VAr, cos φ = 0,80.
+            Aktif güç değişmez: kondansatör yalnız reaktif gücün <em>kaynağını</em> değiştirir.</p>
+          <p>Kondansatör gücü makinenin ihtiyacını aşarsa <b>aşırı kompanzasyon</b> olur; fazla reaktif güç şebekeye gider. (Genel bilgi: kondansatörleri bağlı bir asenkron jeneratör şebekeden ayrılırsa kendi kendini uyarabilir ve kontrolsüz gerilim üretebilir. Bu yüzden ayırmadan önce kondansatörler kapatılmalıdır.)</p>
+          <p class="dene">İkizde dene: hızı ≈ 1542 rpm'ye getirin (P ≈ 400 W) ve kademeleri tek tek açın. Her adımda "📌 Noktayı kaydet"e basıp Grafikler'deki kompanzasyon grafiklerine bakın.</p>
+        </section>
+
+        <section id="k-isaret">
+          <h3>8. Analizörde işaretler ve fazör</h3>
+          <p>N-EALD, P'yi her zaman pozitif gösterir. Q'nun işareti ise güç yönünü belli eder (kılavuz s.72, s.99):</p>
+          <ul>
+            <li><b>Jeneratör:</b> P &gt; 0, Q &lt; 0. Makine aktif güç verir ama reaktif güç çeker.</li>
+            <li><b>Motor:</b> P &gt; 0, Q &gt; 0. Makine hem aktif hem reaktif güç çeker.</li>
+          </ul>
+          <p>Fazör diyagramında akım, makineye giren yönde çizilir. 1578 rpm'de akım gerilimden yaklaşık <b>122°</b> geridedir.
+            90°'den büyük açı, aktif gücün makineden şebekeye aktığını gösterir (cos 122° &lt; 0). Gerilimden geride olması ise makinenin reaktif güç çektiğini gösterir.
+            Aynı akım şebekeye doğru (ters yönde) düşünülürse açı 180° − 122° = 58° olur. cos 58° ≈ 0,53, yani analizörün gösterdiği güç faktörü.</p>
+        </section>
+
+        <section id="k-verim">
+          <h3>9. Verim ve kayıplar</h3>
+          <span class="formul">P<sub>mek</sub> = T · ω = T · 2π·n/60 &nbsp;&nbsp; η = P<sub>şebeke</sub> / P<sub>mek</sub></span>
+          <p>Mile verilen gücün bir kısmı jeneratörde kaybolur: sürtünme ve vantilasyon, rotor ve stator bakır kayıpları (I²R), demir kayıpları; dirençler devredeyse yolverici kaybı da eklenir.
+            Kılavuzdaki verim deneyinde (s.103–108) 1578 rpm'de P<sub>mek</sub> ≈ 1343 W, P ≈ 879 W, kayıp ≈ 464 W, η ≈ %65 bulunur.</p>
+          <p class="dene">İkizde dene: <a href="#verim">Verim</a> sekmesindeki güç akışı diyagramında kayıpların nereye gittiğini, hız değiştikçe nasıl büyüdüğünü izleyin.</p>
+        </section>
+
+        <section id="k-koruma">
+          <h3>10. Korumalar</h3>
+          <ul>
+            <li><b>N-ALI01:</b> kaçak akım rölesi (30 mA), termik-manyetik şalter (16 A) ve acil stop. Acil stop tüm çıkışları keser.</li>
+            <li><b>N-MPS:</b> jeneratör akımı ayarı (deneylerde 2,6 A) uzun süre aşarsa jeneratörü şebekeden ayırır.</li>
+            <li><b>Konvertör:</b> bağlıyken hız çok düşerse şebeke makineyi motor olarak sürmeye çalışır ve konvertör aşırı yük alarmı (OL) verir. Önce OPEN/CLOSE ile ayırın, sonra PRG/RESET.</li>
+            <li><b>Bağlıyken tahriki durdurmayın:</b> şebeke makineyi motor olarak döndürmeye devam eder.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
     <div class="tabpanel" role="tabpanel" id="tp2" aria-labelledby="tb2" hidden>
       <p class="hint graf-aciklama">Çizgiler modelin kararlı hal eğrileri, noktalar ölçümler. Grafiğin üzerinde gezinince değerler görünür; her grafiğin altında aynı veriler tablo olarak var.
         Sizin kayıtlarınız <a href="#tablo">Ölçüm tablosu</a>ndan gelir. Kendi laboratuvar ölçümleriniz <code>veri/lab_olcumleri.json</code> dosyasına eklenirse ayrı seri olarak çıkar.</p>
@@ -157,7 +273,38 @@
         CSV Excel'de Türkçe ayarlarla doğrudan açılır (; ayraç, ondalık virgül).</p>
       <div id="kayitTablo"></div>
     </div>
-    <div class="tabpanel" role="tabpanel" id="tp4" aria-labelledby="tb4" hidden><p class="yakinda">Verim ve Sankey diyagramı Aşama 6'da eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp4" aria-labelledby="tb4" hidden>
+      <section class="chain kartlar" id="verimKart" aria-label="Verim özeti"></section>
+      <figure class="graf-kart">
+        <figcaption><b>Aktif güç akışı</b> <span class="hint">anlık · gri dallar kayıplar · kayıpların ayrımı modelden (kılavuz yalnız toplamı verir)</span></figcaption>
+        <div class="graf-svg" id="vSankey"></div>
+      </figure>
+      <figure class="graf-kart">
+        <figcaption><b>Reaktif güç dengesi</b> <span class="hint">anlık · makinenin çektiği Q = kondansatör + şebeke</span></figcaption>
+        <div class="graf-svg" id="vQ"></div>
+      </figure>
+      <div class="graf-izgara iki">
+        <figure class="graf-kart">
+          <figcaption><b>Jeneratör verimi – hız</b> <span class="hint">η = P_şebeke / (T·ω) · kondansatörsüz, dirençler kısa devre</span></figcaption>
+          <p class="src warn" id="vEtaUyari" hidden>Grafik kütüphanesi yüklenemedi (internet gerekiyor); değerler aşağıdaki tabloda.</p>
+          <div class="graf-kutu"><canvas id="cEta" role="img" aria-label="Jeneratör verimi – hız"></canvas></div>
+        </figure>
+        <div class="verim-not">
+          <h3>Verim nasıl ölçülür? (kılavuz s.102–108)</h3>
+          <ol>
+            <li>Jeneratörü şebekeye bağlayın, dirençleri kısa devre edin (CB3), kondansatörleri kapatın.</li>
+            <li>Hızı 1578 rpm'ye getirin (nominal akım ≈ 2,6 A).</li>
+            <li>Konvertör ekranında FUNC/DATA ile <b>tork %</b>'sini okuyun: T = % × 10,16 Nm / 100.</li>
+            <li>Mil gücü: P<sub>mek</sub> = T · ω = T · 2π·n/60.</li>
+            <li>N-EALD'den şebekeye verilen P'yi okuyun. η = P / P<sub>mek</sub>, kayıp = P<sub>mek</sub> − P.</li>
+          </ol>
+          <p class="hint">Kılavuzdaki test: %80 → 8,13 Nm, 1578 rpm → P<sub>mek</sub> ≈ 1343 W; P = 879 W → kayıp 464 W, η ≈ %65.
+            Etiket verimi (%76,7) motor çalışması içindir; kılavuz etiket değerlerinin jeneratör çalışmasında geçerli olmadığını belirtir (s.86).
+            Tork yüzdesi konvertörün tahminidir; bu yüzden ölçülen verim birkaç puan oynayabilir.</p>
+        </div>
+      </div>
+      <div id="vTablo"></div>
+    </div>
     <div class="tabpanel" role="tabpanel" id="tp5" aria-labelledby="tb5" hidden>
       <p class="src" id="notKaynak"></p>
       <div class="notlar">
@@ -214,6 +361,11 @@
               Tahrik motoru kayıpları etiket verimlerinden (%50/%75/%100 yükte %78,1/%80/%79) "sabit + yük²" biçiminde hesaplanır;
               mıknatıslanma akımı (≈ 3,2 A) ve 216 V üst gerilim fotoğraftaki noktadan alınır; yük faktörü = giriş gücü / 2 kW.
               Bu yaklaşım fotoğraftaki noktayı (1541 rpm, %41 → 0,87 kW, 3,98 A, %43) tekrar üretir; fotoğrafta 0,86 kW, 3,97 A, %43.</li>
+            <li><b>Verim sekmesindeki kayıp ayrımı modelden gelir.</b> Kılavuz yalnız toplam kaybı verir (P<sub>mek</sub> − P = 464 W, s.103–108).
+              Sürtünme (T<sub>sür</sub>·ω), rotor ve stator bakır (3·I²·R), demir (3·E²/R<sub>fe</sub>) ve yolverici (3·I²·R<sub>seri</sub>) kayıpları eşdeğer devreden hesaplanır.
+              R<sub>1</sub> büyük çıktığı için kaybın çoğu "stator bakır" görünür; tahrik motorunun kendi kayıpları da buraya karışmış olabilir (yukarıdaki R<sub>1</sub> notu).
+              "Konvertör girişi" ve "Tahrik motoru ve konvertör" kaybı, konvertör ekranıyla aynı tahrik modelinden (etiket verimleri) gelir; konvertörün kendi kaybı ayrıca bilinmediği için tahrik motoru kaybına dahil sayılır.
+              Senkronaltında tahrik motoru frenler; bu durumda tahrik tarafı diyagrama çizilmez.</li>
             <li><b>Modelin geçerlilik aralığı:</b> kılavuzdaki ölçümler 1490–1590 rpm arasında; model bu aralıkta doğrulandı.
               Grafikler sekmesindeki tam T–n eğrisi bu aralığın dışını <em>nitel</em> olarak (kesikli) gösterir. Özellikle jeneratör tarafındaki devrilme (tepe) torku bu veriyle belirlenemez:
               kaçak reaktanslar arama sınırında (X<sub>1</sub> = X<sub>2</sub>' = 1 Ω) ve R<sub>1</sub> büyük olduğu için model, 1700 rpm'nin üstünde etiket değerlerinin çok üstünde tork ve akım verir.
@@ -248,16 +400,17 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Sıra önemli: yardımcılar → gömülü yedek → veri okuyucu → model → sekmeler → en son ana döngü -->
-<script src="js/yardimci.js?v=5"></script>
-<script src="js/gomulu_veri.js?v=5"></script>
-<script src="js/veri.js?v=5"></script>
-<script src="js/model.js?v=5"></script>
-<script src="js/durum.js?v=5"></script>
-<script src="js/sahne.js?v=5"></script>
-<script src="js/ekranlar.js?v=5"></script>
-<script src="js/sekmeler.js?v=5"></script>
-<script src="js/kayitlar.js?v=5"></script>
-<script src="js/grafikler.js?v=5"></script>
-<script src="js/ana.js?v=5"></script>
+<script src="js/yardimci.js?v=6"></script>
+<script src="js/gomulu_veri.js?v=6"></script>
+<script src="js/veri.js?v=6"></script>
+<script src="js/model.js?v=6"></script>
+<script src="js/durum.js?v=6"></script>
+<script src="js/sahne.js?v=6"></script>
+<script src="js/ekranlar.js?v=6"></script>
+<script src="js/sekmeler.js?v=6"></script>
+<script src="js/kayitlar.js?v=6"></script>
+<script src="js/grafikler.js?v=6"></script>
+<script src="js/verim.js?v=6"></script>
+<script src="js/ana.js?v=6"></script>
 </body>
 </html>
