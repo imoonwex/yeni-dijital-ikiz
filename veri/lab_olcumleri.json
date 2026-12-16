@@ -1,0 +1,7 @@
+{
+  "surum": 1,
+  "aciklama": "Kendi laboratuvar ölçümleriniz için şablon. 'noktalar' dizisine satır ekleyin; boşsa uygulama bu dosyayı yok sayar. Birimler: n rpm, tork_yuzde % (10,16 Nm'nin), V_LL V, I A, P W, Q VAr, S VA.",
+  "kaynak": "",
+  "tarih": "",
+  "noktalar": []
+}

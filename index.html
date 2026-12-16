@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rüzgâr Santrali Dijital İkizi — AEL-WPPI</title>
+<meta name="description" content="EDIBON AEL-WPPI indüksiyon jeneratörlü rüzgâr santrali deney setinin tarayıcıda çalışan dijital ikizi: şebekeye senkronizasyon, senkronaltı/senkronüstü çalışma, kompanzasyon ve verim.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b2f57">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="hdr-left">
+      <div class="menu">
+        <button id="btnMenu" class="menu-btn" type="button" aria-expanded="false" aria-controls="menuPanel" aria-label="Menü">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div id="menuPanel" class="menu-panel" hidden>
+          <div class="menu-row"><span>Tema</span>
+            <div class="seg" id="themeSeg"><button type="button" data-th="light">☀️ Açık</button><button type="button" data-th="dark">🌙 Koyu</button></div></div>
+        </div>
+      </div>
+      <div class="brand">
+        <h1>Rüzgâr Santrali Dijital İkizi</h1>
+        <p>EDIBON AEL-WPPI · rüzgâr → tahrik motoru → indüksiyon jeneratörü → yolverici → şebeke (3 faz, 50 Hz)</p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button id="btnHelp" type="button">❓ Nasıl kullanılır?</button>
+      <button id="btnLive" type="button" title="Simülasyonu duraklat / sürdür"><span class="live-dot on" id="liveDot" aria-hidden="true"></span> <span id="liveTxt">Canlı</span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="lab">
+    <!-- Deney rafı: üstte panel modülleri, altta motor-jeneratör grubu (Aşama 3'te etkileşimli olacak) -->
+    <div class="stage" id="sahne">
+      <svg id="sahneSvg" viewBox="0 0 1400 820" role="img" aria-label="AEL-WPPI deney rafı">
+        <rect class="rack" x="20" y="20" width="1360" height="420" rx="10"/>
+        <g id="modYer"></g>
+        <rect class="bench" x="60" y="520" width="1280" height="250" rx="12"/>
+        <text class="mod-title" x="700" y="560" text-anchor="middle">N-GMG1.25K3PH · Motor-jeneratör grubu</text>
+        <text class="mod-sub" x="700" y="590" text-anchor="middle">1,5 kW tahrik motoru (türbin simülatörü) — mil kaplini — 1,1 kW sincap kafesli indüksiyon jeneratörü</text>
+        <text class="mod-sub" x="700" y="680" text-anchor="middle" font-style="italic">Sahne Aşama 3'te gelecek</text>
+      </svg>
+    </div>
+
+    <aside class="console" aria-label="Kontrol konsolu">
+      <div class="panel">
+        <h2>Zaman</h2>
+        <div class="seg" id="speedSeg">
+          <button type="button" data-speed="1" class="on">1×</button>
+          <button type="button" data-speed="10">10×</button>
+          <button type="button" data-speed="60">60×</button>
+        </div>
+        <p class="hint">Simülasyon zamanı: <b id="simTime">00:00</b></p>
+      </div>
+      <div class="panel">
+        <h2>Kronometre</h2>
+        <span class="sw-display" id="swTime">00:00</span>
+        <div class="row">
+          <button type="button" class="btn pri" id="btnSw">▶ Başlat</button>
+          <button type="button" class="btn" id="btnSwReset">Sıfırla</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Şebeke gerilimi</h2>
+        <div class="seg" id="vSeg">
+          <button type="button" data-v="380" class="on">380 V</button>
+          <button type="button" data-v="400">400 V</button>
+        </div>
+        <p class="hint">Kılavuz ölçümleri S/(√3·I) ≈ 370–380 V veriyor; model 380 V'a kalibre edilir.</p>
+      </div>
+      <div class="panel">
+        <h2>Durum ve uyarılar</h2>
+        <ul class="alerts" id="alerts"><li>Set kapalı. Başlamak için N-ALI01'i açın.</li></ul>
+        <p class="src" id="veriKaynak">Veri kaynağı: yükleniyor…</p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Anlık özet şeridi -->
+  <section class="chain" aria-label="Anlık özet">
+    <div class="node"><div class="stripe" style="background:var(--wind)"></div><span class="k">Rüzgâr · hız</span><span class="v" id="sN">— rpm</span><span class="s" id="sS">s = —</span><span class="mode-tag" id="sMode">Duruyor</span></div>
+    <div class="node"><div class="stripe" style="background:var(--mech)"></div><span class="k">Mekanik</span><span class="v" id="sPm">— W</span><span class="s" id="sT">T = — Nm · %—</span></div>
+    <div class="node"><div class="stripe" style="background:var(--p)"></div><span class="k">Jeneratör</span><span class="v" id="sP">P — W</span><span class="s" id="sQS">Q — VAr · S — VA</span></div>
+    <div class="node"><div class="stripe" style="background:var(--muted)"></div><span class="k">Akım · cos φ</span><span class="v" id="sI">— A</span><span class="s" id="sPf">cos φ = — · V — V</span></div>
+    <div class="node"><div class="stripe" style="background:var(--cap)"></div><span class="k">Kondansatör</span><span class="v" id="sQc">— VAr</span><span class="s" id="sBank">0 / 3 kademe</span></div>
+    <div class="node"><div class="stripe" style="background:var(--grid)"></div><span class="k">Şebeke</span><span class="v" id="sPg">P — W</span><span class="s" id="sQg">Q — VAr</span></div>
+  </section>
+
+  <section class="tabs">
+    <div class="tablist" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="tp1" id="tb1">📘 Konu anlatımı</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tp2" id="tb2">📈 Grafikler</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tp3" id="tb3">📋 Ölçüm tablosu</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tp4" id="tb4">⚡ Verim</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tp5" id="tb5">📝 Deney föyü ve quiz</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tp6" id="tb6">🧮 Model notları</button>
+    </div>
+    <div class="tabpanel" role="tabpanel" id="tp1" aria-labelledby="tb1"><p class="yakinda">Konu anlatımı Aşama 6'da eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp2" aria-labelledby="tb2" hidden><p class="yakinda">Grafikler Aşama 5'te eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp3" aria-labelledby="tb3" hidden><p class="yakinda">Ölçüm tablosu Aşama 5'te eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp4" aria-labelledby="tb4" hidden><p class="yakinda">Verim ve Sankey diyagramı Aşama 6'da eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp5" aria-labelledby="tb5" hidden><p class="yakinda">Deney föyü ve quiz Aşama 6'da eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp6" aria-labelledby="tb6" hidden>
+      <h3>Kılavuzdaki ölçümler (Edibon testleri)</h3>
+      <p class="src" id="notKaynak"></p>
+      <div id="kilavuzTablolar"></div>
+      <p class="yakinda">Eşdeğer devre parametreleri ve model–ölçüm karşılaştırması Aşama 2'de eklenecek.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">Veriler: EDIBON AEL-WPPI Practical Exercises Manual (Ocak 2021) — Edibon mühendislerinin test ölçümleri. Eğitim amaçlı simülasyondur.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Sıra önemli: önce gömülü yedek, sonra veri okuyucu, en son ana döngü -->
+<script src="js/gomulu_veri.js"></script>
+<script src="js/veri.js"></script>
+<script src="js/ana.js"></script>
+</body>
+</html>
