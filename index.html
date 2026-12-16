@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap">
-<link rel="stylesheet" href="css/stil.css?v=6">
+<link rel="stylesheet" href="css/stil.css?v=7">
 </head>
 <body>
 <header class="band">
@@ -40,8 +40,15 @@
 <main class="wrap">
   <section class="lab">
     <!-- Deney rafı: üstte panel modülleri, altta motor-jeneratör grubu (js/sahne.js kurar) -->
+    <div class="sahne-sutun">
+    <div class="rehber-serit" id="rehberSerit" role="status" aria-live="polite" hidden>
+      <span class="rehber-et">Rehber</span> <span id="rehberMetin"></span>
+      <span class="rehber-tus"><button type="button" class="btn" id="rehberGoster">Göster</button><button type="button" class="btn" id="rehberKapat">Rehberi kapat</button></span>
+    </div>
+    <p class="hint mobil-ipucu">Sahneyi parmağınızla yana kaydırabilirsiniz.</p>
     <div class="stage" id="sahne">
       <svg id="sahneSvg" viewBox="0 0 1400 820" role="group" aria-label="AEL-WPPI deney rafı: butonlara tıklayın ya da Tab ile gezip Enter ile basın"></svg>
+    </div>
     </div>
 
     <aside class="console" aria-label="Kontrol konsolu">
@@ -398,19 +405,63 @@
 
 <footer class="wrap">Veriler: EDIBON AEL-WPPI Practical Exercises Manual (Ocak 2021) — Edibon mühendislerinin test ölçümleri. Eğitim amaçlı simülasyondur.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="yardim" aria-labelledby="yardimBaslik">
+  <div class="yardim-ic">
+    <div class="yardim-ust">
+      <h2 id="yardimBaslik">Nasıl kullanılır?</h2>
+      <button type="button" class="btn" id="yardimKapat" aria-label="Pencereyi kapat">✕</button>
+    </div>
+    <p>Bu sayfa EDIBON AEL-WPPI deney setinin dijital ikizidir. Gerçek setteki düğmeler sahnede aynı yerde ve aynı sırayla çalışır.
+      Rüzgâr, tahrik motorunun hızıyla (N-VVCA2K potansiyometresi) simüle edilir.</p>
+    <div class="row"><button type="button" class="btn pri" id="rehberBaslat">▶ Rehberli deneyi başlat</button>
+      <span class="hint">Her adımda basılacak düğme sahnede yanıp sönen çerçeveyle gösterilir.</span></div>
+
+    <h3>Ekranın bölümleri</h3>
+    <ul>
+      <li><b>Deney rafı (sahne):</b> üstte panel modülleri, altta motor-jeneratör grubu ve konvertör ekranı. Düğmelere tıklayın; klavyeyle Tab ile gezip Enter ya da Boşluk ile basabilirsiniz.</li>
+      <li><b>Konsol (sağda):</b> zaman hızı (1×/10×/60×), enerji ölçümü, "Noktayı kaydet", şebeke gerilimi (380/400 V), uyarılar ve sıradaki adım.</li>
+      <li><b>Anlık özet şeridi:</b> hız ve kayma, mekanik güç, jeneratör P/Q/S, akım ve cos φ, kondansatör, şebeke.</li>
+      <li><b>Sekmeler:</b> Konu anlatımı, Grafikler, Ölçüm tablosu, Verim, Model notları.</li>
+      <li><b>⏸ Duraklat</b> (üst bar) zamanı durdurur; nokta yeşil: çalışıyor, sarı: duraklatıldı, kırmızı: alarm.</li>
+    </ul>
+
+    <h3>Deneyin sırası (kılavuz s.43–68)</h3>
+    <ol>
+      <li><b>N-ALI01:</b> termik-manyetik şalteri kaldırın, acil stop serbest, anahtarı ON yapın ("çıkışlar aktif" LED'i yanar).</li>
+      <li><b>Modüllerin kırmızı ON/OFF anahtarlarını</b> açın (N-EALD, N-CAR19T3, N-VVCA2K, N-ARS).</li>
+      <li><b>N-MPS:</b> termik ayar 2,6 A; komütatörü dikey (kapalı) konuma getirin.</li>
+      <li><b>N-VVCA2K:</b> START; potansiyometreyle hızı 1500 rpm'ye (50 Hz) getirin.</li>
+      <li><b>N-ARS OPEN/CLOSE:</b> BREAKER kapanır, jeneratör dirençler üzerinden şebekeye bağlanır.</li>
+      <li><b>Hemen START:</b> CB1, CB2, CB3 dirençleri sırayla kısa devre eder.</li>
+      <li><b>Hızı artırın</b> (senkronüstü, jeneratör) ya da azaltın (senkronaltı, motor). Kondansatör kademelerini açıp Q'yu izleyin; "📌 Noktayı kaydet" ile ölçüm alın.</li>
+      <li><b>Ayırma:</b> N-ARS STOP → OPEN/CLOSE → N-VVCA2K STOP.</li>
+    </ol>
+
+    <h3>Potansiyometre ve kısayollar</h3>
+    <ul>
+      <li>Potansiyometreyi fareyle sürükleyin ya da üzerinde tekerleği çevirin (±1 rpm, Shift ile ±10). Altındaki −10 / −1 / +1 / +10 düğmeleri de hızı değiştirir.</li>
+      <li>Potansiyometre klavyeyle seçiliyken ok tuşları hızı değiştirir.</li>
+      <li>N-EALD analizöründe TAB grup, ▲/▼ ekran değiştirir; ESC/MENU ana menüyü açar. Konvertörde FUNC/DATA ile hız → akım → güç → tork → gerilim → yük faktörü arasında geçilir.</li>
+      <li>Sekmeler arasında ← / → tuşlarıyla gezilir. Adres çubuğuna <code>#grafikler</code>, <code>#verim</code> gibi eklerle sekme doğrudan açılır.</li>
+    </ul>
+    <p class="hint">Model değerleri kılavuzdaki Edibon ölçümlerine oturtulmuştur; ayrıntılar ve sınırlamalar Model notları sekmesindedir.
+      Kayıtlarınız bu tarayıcıda saklanır. Grafikler için internet bağlantısı gerekir (Chart.js).</p>
+  </div>
+</dialog>
 
 <!-- Sıra önemli: yardımcılar → gömülü yedek → veri okuyucu → model → sekmeler → en son ana döngü -->
-<script src="js/yardimci.js?v=6"></script>
-<script src="js/gomulu_veri.js?v=6"></script>
-<script src="js/veri.js?v=6"></script>
-<script src="js/model.js?v=6"></script>
-<script src="js/durum.js?v=6"></script>
-<script src="js/sahne.js?v=6"></script>
-<script src="js/ekranlar.js?v=6"></script>
-<script src="js/sekmeler.js?v=6"></script>
-<script src="js/kayitlar.js?v=6"></script>
-<script src="js/grafikler.js?v=6"></script>
-<script src="js/verim.js?v=6"></script>
-<script src="js/ana.js?v=6"></script>
+<script src="js/yardimci.js?v=7"></script>
+<script src="js/gomulu_veri.js?v=7"></script>
+<script src="js/veri.js?v=7"></script>
+<script src="js/model.js?v=7"></script>
+<script src="js/durum.js?v=7"></script>
+<script src="js/sahne.js?v=7"></script>
+<script src="js/ekranlar.js?v=7"></script>
+<script src="js/sekmeler.js?v=7"></script>
+<script src="js/kayitlar.js?v=7"></script>
+<script src="js/grafikler.js?v=7"></script>
+<script src="js/verim.js?v=7"></script>
+<script src="js/rehber.js?v=7"></script>
+<script src="js/ana.js?v=7"></script>
 </body>
 </html>

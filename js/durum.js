@@ -256,23 +256,25 @@ function ozet() {
 }
 
 /* ---------- sıradaki adım ve etkin uyarılar (konsolda listelenir) ---------- */
+/* Sıradaki adım: [metin, sahnedeki hedef öğenin aria-label başlangıcı] — rehber bu öğeyi vurgular */
 function siradakiAdim() {
-  if (S.ali.acil) return "Acil stop basılı: mantarı tıklayarak serbest bırakın.";
-  if (!S.ali.termik) return "N-ALI01: termik-manyetik şalteri kaldırın.";
-  if (!S.ali.anahtar) return "N-ALI01: anahtarı ON konumuna çevirin.";
+  const A = (m, h = null) => [m, h];
+  if (S.ali.acil) return A("Acil stop basılı: mantarı tıklayarak serbest bırakın.", "Acil stop");
+  if (!S.ali.termik) return A("N-ALI01: termik-manyetik şalteri kaldırın.", "Termik-manyetik");
+  if (!S.ali.anahtar) return A("N-ALI01: anahtarı ON konumuna çevirin.", "Anahtar (ON/OFF)");
   const kapali = [["eald", "N-EALD"], ["car", "N-CAR19T3"], ["vvca", "N-VVCA2K"], ["ars", "N-ARS"]].filter(([k]) => !S.mod[k]).map(([, a]) => a);
-  if (kapali.length) return "Modüllerin kırmızı anahtarlarını açın: " + kapali.join(", ") + ".";
-  if (S.mps.acti) return "N-MPS açmış: soğuyunca komütatöre tıklayarak sıfırlayın.";
-  if (!S.mps.kapali) return "N-MPS: komütatörü kapatın (dikey); termik ayar 2,6 A.";
-  if (S.konv.alarm) return bagli() ? "Konvertör alarmda: önce N-ARS OPEN/CLOSE ile ayırın." : "Konvertör alarmda: PRG/RESET'e basın.";
-  if (!S.vvca.start) return "N-VVCA2K: START/STOP anahtarını START yapın.";
+  if (kapali.length) return A("Modüllerin kırmızı anahtarlarını açın: " + kapali.join(", ") + ".", kapali[0] + " kırmızı anahtar");
+  if (S.mps.acti) return A("N-MPS açmış: soğuyunca komütatöre tıklayarak sıfırlayın.", "N-MPS komütatörü");
+  if (!S.mps.kapali) return A("N-MPS: komütatörü kapatın (dikey); termik ayar 2,6 A.", "N-MPS komütatörü");
+  if (S.konv.alarm) return bagli() ? A("Konvertör alarmda: önce N-ARS OPEN/CLOSE ile ayırın.", "N-ARS OPEN/CLOSE") : A("Konvertör alarmda: PRG/RESET'e basın.", "Konvertör PRG/RESET");
+  if (!S.vvca.start) return A("N-VVCA2K: START/STOP anahtarını START yapın.", "START/STOP anahtarı");
   if (!S.ars.km1) {
-    if (Math.abs(S.n - 1500) > 3 || Math.abs(nRef() - 1500) > 3) return "Potansiyometreyle hızı 1500 rpm'ye (50 Hz) getirin.";
-    return "N-ARS: OPEN/CLOSE ile BREAKER'ı kapatın.";
+    if (Math.abs(S.n - 1500) > 3 || Math.abs(nRef() - 1500) > 3) return A("Potansiyometreyle hızı 1500 rpm'ye (50 Hz) getirin.", "Hız potansiyometresi");
+    return A("N-ARS: OPEN/CLOSE ile BREAKER'ı kapatın.", "N-ARS OPEN/CLOSE");
   }
-  if (S.ars.cb < 3) return S.ars.seq ? "CB1 → CB2 → CB3 kapanıyor…" : "Hemen N-ARS START: dirençleri kısa devre edin.";
-  if (S.n < 1501) return "Hızı yavaşça artırın: senkronüstünde jeneratör şebekeye güç verir.";
-  return "Ölçüm alın; kondansatör kademelerini devreye alıp Q'yu gözleyin. Ayırma: STOP → OPEN/CLOSE → N-VVCA2K STOP.";
+  if (S.ars.cb < 3) return S.ars.seq ? A("CB1 → CB2 → CB3 kapanıyor…") : A("Hemen N-ARS START: dirençleri kısa devre edin.", "N-ARS START");
+  if (S.n < 1501) return A("Hızı yavaşça artırın: senkronüstünde jeneratör şebekeye güç verir.", "Hız potansiyometresi");
+  return A("Ölçüm alın; kondansatör kademelerini devreye alıp Q'yu gözleyin. Ayırma: STOP → OPEN/CLOSE → N-VVCA2K STOP.");
 }
 function etkinUyarilar() {
   const u = [];

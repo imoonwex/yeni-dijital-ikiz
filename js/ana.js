@@ -34,14 +34,15 @@ function updateUi() {
   $("#sQc").textContent = fmt(o.Qc) + " VAr";
   $("#sBank").textContent = o.bank + " / 3 kademe";
   $("#sPg").textContent = "P " + fmt(o.P_elek) + " W";
-  $("#sQg").textContent = "Q " + fmt(-o.Q_in) + " VAr" + (o.bagli ? (o.Q_in > 0 ? " (şebekeden)" : " (şebekeye)") : "");
+  $("#sQg").textContent = "Q " + fmt(-o.Q_in || 0) + " VAr" + (o.bagli ? (o.Q_in > 0 ? " (şebekeden)" : " (şebekeye)") : "");
 
   // uyarılar ve sıradaki adım
   const u = etkinUyarilar(), adim = siradakiAdim();
-  const html = u.map(([t, c]) => `<li class="${c === "kotu" ? "bad" : "warn"}">${t}</li>`).join("") + `<li class="ok"><b>Sıradaki adım:</b> ${adim}</li>`;
+  const html = u.map(([t, c]) => `<li class="${c === "kotu" ? "bad" : "warn"}">${t}</li>`).join("") + `<li class="ok"><b>Sıradaki adım:</b> ${adim[0]}</li>`;
   if (html !== sonUyari) { $("#alerts").innerHTML = html; sonUyari = html; }
 
   sahneGuncelle(o);
+  rehberGuncelle(adim);
   grafikGuncelle(o); verimGuncelle(o);
   while (S.olay.length) { const b = S.olay.shift(); toast(b.metin, b.tur === "bilgi" ? 2600 : 4500); }
 }
@@ -49,12 +50,22 @@ function updateUi() {
 /* ---------- sekmeler ---------- */
 document.querySelectorAll(".tab").forEach((tb) => tb.addEventListener("click", () => {
   document.querySelectorAll(".tab").forEach((x) => {
-    const on = x === tb; x.setAttribute("aria-selected", on);
+    const on = x === tb; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
     document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
   });
   if (tb.id === "tb2") grafikGoster();
   if (tb.id === "tb4") verimGoster();
 }));
+
+// Klavye: ← → Home End ile sekmeler arasında gezinme (WAI-ARIA sekme deseni)
+const SEKMELER = [...document.querySelectorAll(".tab")];
+SEKMELER.forEach((t, i) => { t.tabIndex = t.getAttribute("aria-selected") === "true" ? 0 : -1;
+  t.addEventListener("keydown", (e) => {
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: SEKMELER.length - 1 }[e.key];
+    if (j == null) return;
+    e.preventDefault(); const h = SEKMELER[(j + SEKMELER.length) % SEKMELER.length]; h.click(); h.focus();
+  });
+});
 
 /* ---------- menü: tema (seçim tarayıcıda saklanır) ---------- */
 const TEMA_KEY = "ruzgarikiz-tema";
@@ -93,11 +104,7 @@ $("#vSeg").addEventListener("click", (e) => {
 $("#btnEn").addEventListener("click", () => { S.en.run = !S.en.run; updateUi(); });
 $("#btnEnReset").addEventListener("click", () => { S.en = { run: false, t: 0, Wh: 0, VArh: 0 }; updateUi(); });
 $("#btnLive").addEventListener("click", () => { S.paused = !S.paused; updateUi(); toast(S.paused ? "Simülasyon duraklatıldı" : "Simülasyon sürüyor"); });
-$("#btnHelp").addEventListener("click", () => {
-  $("#tb1").click();
-  $("#tp1").scrollIntoView({ behavior: "smooth", block: "start" });
-  toast("Adım adım rehber Aşama 7'de eklenecek.");
-});
+rehberKur();
 
 /* ---------- döngü ---------- */
 let last = performance.now(), uiAcc = 0;
