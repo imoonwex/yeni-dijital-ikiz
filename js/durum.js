@@ -24,7 +24,8 @@ const AYAR = {
 
 const S = {
   t: 0, speed: 1, paused: false, V_LL: 380,
-  sw: { run: false, t: 0 },
+  // Enerji ölçüm penceresi (konsol): simülasyon zamanıyla şebekeye verilen enerji
+  en: { run: false, t: 0, Wh: 0, VArh: 0 },
   // N-ALI01
   ali: { termik: false, acil: false, anahtar: false },
   // modüllerin kırmızı anahtarları
@@ -156,7 +157,6 @@ function motorlamaAra(p) {
 /* ---------- bir zaman adımı ---------- */
 function step(dt) {
   S.t += dt;
-  if (S.sw.run) S.sw.t += dt;
   const p = VERI.model && VERI.model.parametreler;
   const bag = bagli();
 
@@ -194,6 +194,10 @@ function step(dt) {
     }
   }
   S.out = r;
+  if (S.en.run) {
+    S.en.t += dt;
+    if (r) { S.en.Wh += r.P_elek * dt / 3600; S.en.VArh += r.Q_in * dt / 3600; }
+  }
 
   // N-EALD sayaçları: yalnız analizör beslemeliyken
   if (besleme() && S.mod.eald) {

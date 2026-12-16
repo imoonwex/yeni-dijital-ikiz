@@ -1,4 +1,4 @@
-/* ana.js — arayüz bağlantıları, zaman döngüsü (1×/10×/60×), kronometre, tema, sekmeler.
+/* ana.js — arayüz bağlantıları, zaman döngüsü (1×/10×/60×), enerji ölçümü, duraklat, tema, sekmeler.
    Yapı h2-dijital-ikiz'deki tick/step/animate döngüsünden uyarlandı. */
 "use strict";
 
@@ -8,11 +8,17 @@
 let sonUyari = "";
 function updateUi() {
   $("#simTime").textContent = mmss(S.t);
-  $("#swTime").textContent = mmss(S.sw.t);
-  $("#btnSw").textContent = S.sw.run ? "⏸ Durdur" : "▶ Başlat";
+  $("#enSure").textContent = mmss(S.en.t);
+  $("#enP").textContent = fmt(S.en.Wh, 1) + " Wh";
+  $("#enQ").textContent = fmt(S.en.VArh, 1) + " VArh";
+  $("#enOrt").textContent = S.en.t > 0.5 ? fmt(S.en.Wh * 3600 / S.en.t) + " W" : "— W";
+  $("#btnEn").textContent = S.en.run ? "⏸ Durdur" : "▶ Başlat";
+  // Duraklat/Sürdür: nokta simülasyonun durumunu gösterir (yeşil çalışıyor, sarı duraklatıldı, kırmızı alarm)
   const alarm = S.konv.alarm || S.mps.acti || S.ali.acil;
   $("#liveDot").className = "live-dot " + (S.paused ? "wait" : alarm ? "err" : "on");
-  $("#liveTxt").textContent = S.paused ? "Duraklatıldı" : alarm ? "Alarm" : "Canlı";
+  $("#liveTxt").textContent = S.paused ? "▶ Sürdür" : "⏸ Duraklat";
+  $("#btnLive").setAttribute("aria-pressed", S.paused);
+  $("#btnLive").title = (S.paused ? "Simülasyon duraklatıldı. Sürdürmek için tıklayın." : "Simülasyon çalışıyor" + (alarm ? " (alarm var)" : "") + ". Duraklatmak için tıklayın.");
 
   const o = ozet();
   // anlık özet şeridi
@@ -36,6 +42,7 @@ function updateUi() {
   if (html !== sonUyari) { $("#alerts").innerHTML = html; sonUyari = html; }
 
   sahneGuncelle(o);
+  if (window.grafikGuncelle) grafikGuncelle(o);
   while (S.olay.length) { const b = S.olay.shift(); toast(b.metin, b.tur === "bilgi" ? 2600 : 4500); }
 }
 
@@ -45,6 +52,7 @@ document.querySelectorAll(".tab").forEach((tb) => tb.addEventListener("click", (
     const on = x === tb; x.setAttribute("aria-selected", on);
     document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
   });
+  if (tb.id === "tb2" && window.grafikGoster) grafikGoster();
 }));
 
 /* ---------- menü: tema (seçim tarayıcıda saklanır) ---------- */
@@ -64,6 +72,7 @@ $("#themeSeg").addEventListener("click", (e) => {
   document.documentElement.setAttribute("data-theme", b.dataset.th);
   try { localStorage.setItem(TEMA_KEY, b.dataset.th); } catch (e2) {}
   syncMenu();
+  if (window.grafikTema) grafikTema();
 });
 
 /* ---------- konsol: zaman hızı, kronometre, şebeke gerilimi, Canlı ---------- */
@@ -78,9 +87,10 @@ $("#vSeg").addEventListener("click", (e) => {
   document.querySelectorAll("#vSeg button").forEach((x) => x.classList.toggle("on", x === b));
   motorlamaOnbellek.clear();
   toast("Şebeke gerilimi: " + S.V_LL + " V (L-L)");
+  if (window.grafikGoster) grafikGoster();
 });
-$("#btnSw").addEventListener("click", () => { S.sw.run = !S.sw.run; updateUi(); });
-$("#btnSwReset").addEventListener("click", () => { S.sw = { run: false, t: 0 }; updateUi(); });
+$("#btnEn").addEventListener("click", () => { S.en.run = !S.en.run; updateUi(); });
+$("#btnEnReset").addEventListener("click", () => { S.en = { run: false, t: 0, Wh: 0, VArh: 0 }; updateUi(); });
 $("#btnLive").addEventListener("click", () => { S.paused = !S.paused; updateUi(); toast(S.paused ? "Simülasyon duraklatıldı" : "Simülasyon sürüyor"); });
 $("#btnHelp").addEventListener("click", () => {
   $("#tb1").click();
@@ -110,12 +120,12 @@ window.__ikiz = { S, VERI, MODEL: window.MODEL, EYLEM, step, tick, ozet };
 
 sahneKur();
 
-renderModelNotlari(); updateUi();
-veriYukle().then(() => { renderModelNotlari(); });
+renderModelNotlari(); kayitlarKur(); updateUi();
+veriYukle().then(() => { renderModelNotlari(); if (window.grafikVeriDegisti) grafikVeriDegisti(); });
 requestAnimationFrame(frame);
 
 /* ---------- adresle sekme açma: index.html#notlar gibi ---------- */
-const SEKME_ADRES = { konu: "tb1", grafikler: "tb2", tablo: "tb3", verim: "tb4", foy: "tb5", notlar: "tb6" };
+const SEKME_ADRES = { konu: "tb1", grafikler: "tb2", tablo: "tb3", verim: "tb4", notlar: "tb5" };
 function adrestenSekme() { const id = SEKME_ADRES[location.hash.slice(1)]; if (id) $("#" + id).click(); }
 window.addEventListener("hashchange", adrestenSekme);
 adrestenSekme();

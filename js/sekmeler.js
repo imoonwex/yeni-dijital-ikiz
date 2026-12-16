@@ -1,5 +1,5 @@
-/* sekmeler.js — sekme içerikleri. Şimdilik: Model notları (Aşama 2).
-   Konu anlatımı, ölçüm tablosu, verim ve föy Aşama 5–6'da eklenecek. */
+/* sekmeler.js — sekme içerikleri: Model notları (veri kaynağı, kılavuz tabloları, parametreler, model deneme).
+   Grafikler js/grafikler.js, Ölçüm tablosu js/kayitlar.js; Konu anlatımı ve Verim Aşama 6. */
 "use strict";
 
 /* ---------- veri kaynağı etiketi ---------- */

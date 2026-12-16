@@ -32,7 +32,7 @@
     </div>
     <div class="hdr-actions">
       <button id="btnHelp" type="button">❓ Nasıl kullanılır?</button>
-      <button id="btnLive" type="button" title="Simülasyonu duraklat / sürdür"><span class="live-dot on" id="liveDot" aria-hidden="true"></span> <span id="liveTxt">Canlı</span></button>
+      <button id="btnLive" type="button" aria-pressed="false" title="Simülasyonu duraklat / sürdür (zaman durur, ayarlar korunur)"><span class="live-dot on" id="liveDot" aria-hidden="true"></span> <span id="liveTxt">⏸ Duraklat</span></button>
     </div>
   </div>
 </header>
@@ -55,12 +55,26 @@
         <p class="hint">Simülasyon zamanı: <b id="simTime">00:00</b></p>
       </div>
       <div class="panel">
-        <h2>Kronometre</h2>
-        <span class="sw-display" id="swTime">00:00</span>
+        <h2>Enerji ölçümü</h2>
+        <span class="sw-display" id="enSure">00:00</span>
+        <dl class="en-dl">
+          <dt>Şebekeye verilen</dt><dd id="enP">0,0 Wh</dd>
+          <dt>Reaktif (çekilen)</dt><dd id="enQ">0,0 VArh</dd>
+          <dt>Ortalama P</dt><dd id="enOrt">— W</dd>
+        </dl>
         <div class="row">
-          <button type="button" class="btn pri" id="btnSw">▶ Başlat</button>
-          <button type="button" class="btn" id="btnSwReset">Sıfırla</button>
+          <button type="button" class="btn pri" id="btnEn">▶ Başlat</button>
+          <button type="button" class="btn" id="btnEnReset">Sıfırla</button>
         </div>
+        <p class="hint">Simülasyon zamanıyla sayar (60× ile 1 dakikada 1 saatlik üretim). Negatif değer: makine şebekeden çekiyor.</p>
+      </div>
+      <div class="panel">
+        <h2>Ölçüm al</h2>
+        <div class="row">
+          <button type="button" class="btn pri" id="btnKaydet">📌 Noktayı kaydet</button>
+          <button type="button" class="btn" id="btnKayitGit"><span id="kayitSay">0</span> kayıt →</button>
+        </div>
+        <p class="hint">N-EALD'nin o anki değerleri Ölçüm tablosuna ve grafiklere eklenir.</p>
       </div>
       <div class="panel">
         <h2>Şebeke gerilimi</h2>
@@ -94,15 +108,57 @@
       <button class="tab" role="tab" aria-selected="false" aria-controls="tp2" id="tb2">📈 Grafikler</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tp3" id="tb3">📋 Ölçüm tablosu</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="tp4" id="tb4">⚡ Verim</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="tp5" id="tb5">📝 Deney föyü ve quiz</button>
-      <button class="tab" role="tab" aria-selected="false" aria-controls="tp6" id="tb6">🧮 Model notları</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="tp5" id="tb5">🧮 Model notları</button>
     </div>
     <div class="tabpanel" role="tabpanel" id="tp1" aria-labelledby="tb1"><p class="yakinda">Konu anlatımı Aşama 6'da eklenecek.</p></div>
-    <div class="tabpanel" role="tabpanel" id="tp2" aria-labelledby="tb2" hidden><p class="yakinda">Grafikler Aşama 5'te eklenecek.</p></div>
-    <div class="tabpanel" role="tabpanel" id="tp3" aria-labelledby="tb3" hidden><p class="yakinda">Ölçüm tablosu Aşama 5'te eklenecek.</p></div>
+    <div class="tabpanel" role="tabpanel" id="tp2" aria-labelledby="tb2" hidden>
+      <p class="hint graf-aciklama">Çizgiler modelin kararlı hal eğrileri, noktalar ölçümler. Grafiğin üzerinde gezinince değerler görünür; her grafiğin altında aynı veriler tablo olarak var.
+        Sizin kayıtlarınız <a href="#tablo">Ölçüm tablosu</a>ndan gelir. Kendi laboratuvar ölçümleriniz <code>veri/lab_olcumleri.json</code> dosyasına eklenirse ayrı seri olarak çıkar.</p>
+      <p class="src warn" id="grafUyari" hidden></p>
+      <div class="graf-izgara">
+        <figure class="graf-kart genis" id="gkTn">
+          <figcaption><b>Tork–hız karakteristiği</b> <span class="hint" id="gTnAlt"></span></figcaption>
+          <div class="graf-kutu"><canvas id="cTn" role="img" aria-label="Tork–hız eğrisi: fren, motor ve jeneratör bölgeleri"></canvas></div>
+        </figure>
+        <figure class="graf-kart genis" id="gkTork">
+          <figcaption><b>Çalışma bölgesi: tahrik torku (konvertör ekranı, % of 10,16 Nm)</b> <span class="hint">1440–1620 rpm, kondansatörsüz, dirençler kısa devre</span></figcaption>
+          <div class="graf-kutu"><canvas id="cTork" role="img" aria-label="Tahrik torku yüzdesi – hız"></canvas></div>
+        </figure>
+        <figure class="graf-kart"><figcaption><b>Şebekeye verilen P</b> <span class="hint">W · + üretim, − tüketim</span></figcaption>
+          <div class="graf-kutu kucuk"><canvas id="cP" role="img" aria-label="Aktif güç – hız"></canvas></div></figure>
+        <figure class="graf-kart"><figcaption><b>Makinenin çektiği Q</b> <span class="hint">VAr · kondansatörsüz</span></figcaption>
+          <div class="graf-kutu kucuk"><canvas id="cQ" role="img" aria-label="Reaktif güç – hız"></canvas></div></figure>
+        <figure class="graf-kart"><figcaption><b>Hat akımı I</b> <span class="hint">A · N-MPS 2,6 A</span></figcaption>
+          <div class="graf-kutu kucuk"><canvas id="cI" role="img" aria-label="Akım – hız"></canvas></div></figure>
+        <figure class="graf-kart"><figcaption><b>Kompanzasyon: analizör Q</b> <span class="hint">VAr · P = 400 W</span></figcaption>
+          <div class="graf-kutu kucuk"><canvas id="cKQ" role="img" aria-label="Kondansatör kademesine göre reaktif güç"></canvas></div></figure>
+        <figure class="graf-kart"><figcaption><b>Kompanzasyon: akım</b> <span class="hint">A · P = 400 W</span></figcaption>
+          <div class="graf-kutu kucuk"><canvas id="cKI" role="img" aria-label="Kondansatör kademesine göre akım"></canvas></div></figure>
+        <figure class="graf-kart"><figcaption><b>Kompanzasyon: cos φ</b> <span class="hint">P = 400 W</span></figcaption>
+          <div class="graf-kutu kucuk"><canvas id="cKPf" role="img" aria-label="Kondansatör kademesine göre güç faktörü"></canvas></div></figure>
+        <figure class="graf-kart"><figcaption><b>Güç üçgeni</b> <span class="hint">anlık, N-EALD noktası</span></figcaption>
+          <div class="graf-svg" id="gUcgen"></div></figure>
+        <figure class="graf-kart"><figcaption><b>Fazör diyagramı</b> <span class="hint">anlık, L1 (V<sub>LN</sub>, I)</span></figcaption>
+          <div class="graf-svg" id="gFazor"></div></figure>
+        <figure class="graf-kart"><figcaption><b>Üç faz dalga şekli</b> <span class="hint">anlık, iki periyot (40 ms)</span></figcaption>
+          <div class="graf-svg" id="gDalga"></div></figure>
+      </div>
+      <details class="graf-tablo"><summary>Grafiklerin verisini tablo olarak göster</summary><div id="grafTablo"></div></details>
+    </div>
+    <div class="tabpanel" role="tabpanel" id="tp3" aria-labelledby="tb3" hidden>
+      <div class="row kayit-arac">
+        <button type="button" class="btn pri" id="btnKaydet2">📌 Noktayı kaydet</button>
+        <button type="button" class="btn" id="btnCsv">⬇ CSV indir</button>
+        <button type="button" class="btn" id="btnKopyala">📋 Kopyala</button>
+        <button type="button" class="btn" id="btnSonSil">↶ Son satırı sil</button>
+        <button type="button" class="btn tehlike" id="btnTemizle">🗑 Temizle</button>
+      </div>
+      <p class="hint">Değerler N-EALD'nin gösterdiği gibidir (P her zaman +, üretimde Q −). Kayıtlar bu tarayıcıda saklanır; sayfayı yenileseniz de kalır.
+        CSV Excel'de Türkçe ayarlarla doğrudan açılır (; ayraç, ondalık virgül).</p>
+      <div id="kayitTablo"></div>
+    </div>
     <div class="tabpanel" role="tabpanel" id="tp4" aria-labelledby="tb4" hidden><p class="yakinda">Verim ve Sankey diyagramı Aşama 6'da eklenecek.</p></div>
-    <div class="tabpanel" role="tabpanel" id="tp5" aria-labelledby="tb5" hidden><p class="yakinda">Deney föyü ve quiz Aşama 6'da eklenecek.</p></div>
-    <div class="tabpanel" role="tabpanel" id="tp6" aria-labelledby="tb6" hidden>
+    <div class="tabpanel" role="tabpanel" id="tp5" aria-labelledby="tb5" hidden>
       <p class="src" id="notKaynak"></p>
       <div class="notlar">
         <section>
@@ -158,6 +214,11 @@
               Tahrik motoru kayıpları etiket verimlerinden (%50/%75/%100 yükte %78,1/%80/%79) "sabit + yük²" biçiminde hesaplanır;
               mıknatıslanma akımı (≈ 3,2 A) ve 216 V üst gerilim fotoğraftaki noktadan alınır; yük faktörü = giriş gücü / 2 kW.
               Bu yaklaşım fotoğraftaki noktayı (1541 rpm, %41 → 0,87 kW, 3,98 A, %43) tekrar üretir; fotoğrafta 0,86 kW, 3,97 A, %43.</li>
+            <li><b>Modelin geçerlilik aralığı:</b> kılavuzdaki ölçümler 1490–1590 rpm arasında; model bu aralıkta doğrulandı.
+              Grafikler sekmesindeki tam T–n eğrisi bu aralığın dışını <em>nitel</em> olarak (kesikli) gösterir. Özellikle jeneratör tarafındaki devrilme (tepe) torku bu veriyle belirlenemez:
+              kaçak reaktanslar arama sınırında (X<sub>1</sub> = X<sub>2</sub>' = 1 Ω) ve R<sub>1</sub> büyük olduğu için model, 1700 rpm'nin üstünde etiket değerlerinin çok üstünde tork ve akım verir.
+              Fiziksel sınırlı deneme oturtması (X<sub>1</sub> ≥ 4 Ω) da aynı eğilimi gösterdi. Bu yüzden eğri −40…+30 Nm ile sınırlandı; aralık dışı sayılar ölçüm yerine geçmez.
+              Gerçek sette de kullanılabilir aralık dardır: 1480 rpm altında konvertör alarm verir, ≈1590 rpm'de akım 2,6 A'yı aşar.</li>
             <li><b>Korumalar:</b> N-MPS birinci dereceden ısıl modelle çalışır (τ = 120 s); sürekli akım ayarın 1,05 katını aşarsa açar.
               Konvertör, bağlıyken hız 1480 rpm'nin altına inerse (s.100) ya da tork %150'yi aşarsa 1,5 s sonra OL alarmı verir.
               Yolverici dirençleri 10 s'den uzun devrede kalırsa uyarı, 30 s'de aşırı ısınma uyarısı verilir (kılavuz yalnız "en kısa sürede" diyor).</li>
@@ -195,6 +256,8 @@
 <script src="js/sahne.js"></script>
 <script src="js/ekranlar.js"></script>
 <script src="js/sekmeler.js"></script>
+<script src="js/kayitlar.js"></script>
+<script src="js/grafikler.js"></script>
 <script src="js/ana.js"></script>
 </body>
 </html>
