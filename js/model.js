@@ -105,7 +105,32 @@
     return (a + b) / 2;
   }
 
-  const MODEL = { coz, analizor, hizBul, Xm, SABIT };
+  /* ---- tahrik motoru + konvertör (konvertör ekranı için) ----
+     Kayıp = a + b·(P_mil/Pn)²: a, b etiket verimlerinden (%50/%75/%100 yük) en küçük karelerle.
+     Gerilim V/f: 230 V·f/50, üstü kılavuz fotoğrafındaki 216 V ile sınırlı (Şekil 63).
+     Akım = √(I_aktif² + I_m²): I_m fotoğraftaki noktadan (Şekil 60–61: 3,97 A, 0,86 kW, 216 V).
+     Yük faktörü = P / konvertör gücü (Şekil 64: 0,86 kW / 2 kW = %43).                                  */
+  function tahrikKur(K) {
+    const tm = K.makine.tahrik_motoru, ek = K.moduller.konvertor.ekran_ornegi;
+    const x = [0.5, 0.75, 1], kayip = x.map((xi, i) => { const P = xi * tm.Pn_W; return P / (tm.eta_yuzde[i] / 100) - P; });
+    // kayip = a + b·x²  (en küçük kareler)
+    const u = x.map((xi) => xi * xi), n = u.length;
+    const su = u.reduce((s, v) => s + v, 0), sk = kayip.reduce((s, v) => s + v, 0);
+    const suu = u.reduce((s, v) => s + v * v, 0), suk = u.reduce((s, v, i) => s + v * kayip[i], 0);
+    const b = (n * suk - su * sk) / (n * suu - su * su), a = (sk - b * su) / n;
+    const Ia = ek.P_kW * 1000 / (Math.sqrt(3) * ek.V);
+    return { a, b, Pn: tm.Pn_W, Im: Math.sqrt(Math.max(0, ek.I_A ** 2 - Ia ** 2)), Vmax: ek.V, Pkonv: K.moduller.konvertor.guc_W || 2000 };
+  }
+  function tahrik(tk, Pmil, n) {
+    if (!tk || n <= 0) return { P_in: 0, I: 0, V: 0, f: 0, yuk: 0 };
+    const f = n / 30;                                         // çıkış frekansı ≈ hız / 30 (p = 2)
+    const P_in = Pmil + tk.a + tk.b * (Pmil / tk.Pn) ** 2;
+    const V = Math.min(230 * f / 50, tk.Vmax);
+    const Ia = V > 1 ? P_in / (Math.sqrt(3) * V) : 0;
+    return { P_in, I: Math.hypot(Ia, tk.Im), V, f, yuk: 100 * P_in / tk.Pkonv };
+  }
+
+  const MODEL = { coz, analizor, hizBul, Xm, SABIT, tahrikKur, tahrik };
   if (typeof module !== "undefined" && module.exports) module.exports = MODEL;
   else kok.MODEL = MODEL;
 })(typeof window !== "undefined" ? window : globalThis);

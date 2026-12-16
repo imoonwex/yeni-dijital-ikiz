@@ -48,7 +48,7 @@ function kirmiziAnahtar(m, ad, etiket) {
   const g = el("g", {}, m.g), x = m.x + MW - 62, y = MY + 60;
   el("rect", { class: "rocker-yuva", x, y, width: 46, height: 28, rx: 4 }, g);
   const t = el("rect", { class: "rocker", x: x + 4, y: y + 4, width: 38, height: 20, rx: 3 }, g);
-  el("text", { class: "s-lbl", x: x + 23, y: y + 42, "text-anchor": "middle" }, g, "ON/OFF");
+  el("text", { class: "s-lbl", x: x - 6, y: y + 19, "text-anchor": "end" }, g, "ON/OFF");
   tikla(g, etiket + " kırmızı anahtar", () => EYLEM.modul(ad));
   return t;
 }
@@ -103,19 +103,18 @@ function modEald() {
   const m = modulCerceve(1, "N-EALD", "Şebeke analizörü · PM135EH");
   const x = m.x;
   R.ealdSw = kirmiziAnahtar(m, "eald", "N-EALD");
-  el("rect", { class: "lcd", x: x + 14, y: MY + 110, width: MW - 28, height: 118, rx: 4 }, m.g);
-  R.lcd = [0, 1, 2, 3].map((j) => el("text", { class: "lcd-txt", x: x + 24, y: MY + 138 + j * 26 }, m.g, ""));
-  R.lcdB = [0, 1, 2, 3].map((j) => el("text", { class: "lcd-txt", x: x + MW - 24, y: MY + 138 + j * 26, "text-anchor": "end" }, m.g, ""));
-  // butonlar (gezinti Aşama 4'te)
-  [["ESC", "ESC/MENU"], ["▲", "Yukarı"], ["▼", "Aşağı"], ["TAB", "TAB"], ["↵", "ENTER"]].forEach(([t, e], j) => {
-    R["ealdBtn" + j] = dugme(m.g, x + 14 + j * 37, MY + 240, 33, 26, t, "gri kucuk", "N-EALD " + e, () => {
-      if (typeof ealdTus === "function") ealdTus(e); else toast("N-EALD tuşları Aşama 4'te etkin olacak.");
-    });
+  // yük çubuğu (CT'ye göre tam yük yüzdesi) LCD'nin solunda dikey
+  el("rect", { class: "bar-yuva", x: x + 10, y: MY + 98, width: 10, height: 156, rx: 3 }, m.g);
+  R.yukBar = el("rect", { class: "bar-dolu", x: x + 10, y: MY + 254, width: 10, height: 0, rx: 3 }, m.g);
+  el("text", { class: "s-lbl", x: x + 15, y: MY + 270, "text-anchor": "middle" }, m.g, "%");
+  R.lcdKutu = { x: x + 26, y: MY + 96, w: MW - 36, h: 160 };
+  el("rect", { class: "lcd", x: R.lcdKutu.x - 2, y: R.lcdKutu.y - 2, width: R.lcdKutu.w + 4, height: R.lcdKutu.h + 4, rx: 4 }, m.g);
+  R.lcdG = el("g", { class: "lcd-g" }, m.g);
+  [["ESC", "ESC/MENU"], ["▼", "Aşağı (önceki ekran)"], ["▲", "Yukarı (sonraki ekran)"], ["⇥", "TAB (sonraki grup)"], ["↵", "ENTER"]].forEach(([t, e], j) => {
+    dugme(m.g, x + 14 + j * 37, MY + 272, 33, 28, t, "gri kucuk", "N-EALD " + e, () => ealdTus(t));
   });
-  el("text", { class: "s-lbl", x: x + 14, y: MY + 292 }, m.g, "Yük");
-  el("rect", { class: "bar-yuva", x: x + 44, y: MY + 282, width: MW - 58, height: 12, rx: 3 }, m.g);
-  R.yukBar = el("rect", { class: "bar-dolu", x: x + 44, y: MY + 282, width: 0, height: 12, rx: 3 }, m.g);
-  el("text", { class: "s-lbl", x: x + MW / 2, y: MY + 330, "text-anchor": "middle" }, m.g, "CT 10/5 · 10 A sigorta");
+  el("text", { class: "s-lbl", x: x + MW / 2, y: MY + 326, "text-anchor": "middle" }, m.g, "TAB grup · ▲▼ ekran · ESC menü");
+  el("text", { class: "s-lbl", x: x + MW / 2, y: MY + 360, "text-anchor": "middle" }, m.g, "CT 10/5 · 10 A sigorta");
 }
 
 function modCar() {
@@ -258,15 +257,23 @@ function tezgah(svg) {
   // konvertör ekranı (pleksi panel)
   el("rect", { class: "pleksi", x: 990, y: 520, width: 360, height: 128, rx: 8 }, svg);
   el("text", { class: "s-lbl", x: 1006, y: 540 }, svg, "Frekans konvertörü");
-  el("rect", { class: "yedi-seg-zemin", x: 1006, y: 550, width: 170, height: 56, rx: 4 }, svg);
-  R.konvTxt = el("text", { class: "yedi-seg", x: 1166, y: 593, "text-anchor": "end" }, svg, "");
-  R.konvBirim = el("text", { class: "s-lbl", x: 1006, y: 626 }, svg, "");
-  dugme(svg, 1192, 552, 70, 30, "FUNC/DATA", "gri kucuk", "Konvertör FUNC/DATA", () => {
-    if (typeof konvTus === "function") konvTus("FUNC"); else toast("FUNC/DATA Aşama 4'te etkin olacak.");
+  el("rect", { class: "yedi-seg-zemin", x: 1004, y: 550, width: 150, height: 56, rx: 4 }, svg);
+  R.konvTxt = el("text", { class: "yedi-seg", x: 1146, y: 593, "text-anchor": "end" }, svg, "");
+  // birim LED'leri gerçek tuş takımındaki gibi: Hz, A, kW; r/min = Hz ve A birlikte yanar
+  R.konvLed = {};
+  [["Hz", 556], ["r/min", 571], ["A", 586], ["m/min", 601], ["kW", 616]].forEach(([b, y]) => {
+    if (["Hz", "A", "kW"].includes(b)) R.konvLed[b] = el("rect", { class: "birim-led", x: 1160, y: y - 7, width: 8, height: 6, rx: 1 }, svg);
+    el("text", { class: "s-lbl kucuk", x: 1172, y }, svg, b);
   });
-  R.prgBtn = dugme(svg, 1270, 552, 70, 30, "PRG/RESET", "gri kucuk", "Konvertör PRG/RESET", () => EYLEM.prgReset());
-  R.konvAlarm = led(svg, 1220, 612, null, "r");
-  el("text", { class: "s-lbl", x: 1234, y: 617 }, svg, "ALARM");
+  dugme(svg, 1216, 548, 62, 28, "PRG/RESET", "gri kucuk", "Konvertör PRG/RESET (alarmı sıfırla)", () => EYLEM.prgReset());
+  dugme(svg, 1216, 582, 62, 28, "FUNC/DATA", "gri kucuk", "Konvertör FUNC/DATA (sonraki parametre)", () => konvTus("FUNC"));
+  dugme(svg, 1284, 548, 56, 28, "RUN", "yesil kucuk", "Konvertör RUN", () => konvTus("RUN"));
+  dugme(svg, 1284, 582, 56, 28, "STOP", "kirmizi kucuk", "Konvertör STOP", () => konvTus("STOP"));
+  R.konvRun = led(svg, 1296, 622, null, "g");
+  el("text", { class: "s-lbl kucuk", x: 1306, y: 626 }, svg, "RUN");
+  R.konvAlarm = led(svg, 1232, 622, null, "r");
+  el("text", { class: "s-lbl kucuk", x: 1242, y: 626 }, svg, "ALARM");
+  R.konvBirim = el("text", { class: "s-lbl", x: 1004, y: 626 }, svg, "");
 
   // güç akışı şeması
   const gy = 712;
@@ -311,12 +318,9 @@ function sahneGuncelle(o) {
   [[R.ealdSw, "eald"], [R.carSw, "car"], [R.vvcaSw, "vvca"], [R.arsSw, "ars"]].forEach(([e, k]) => e.classList.toggle("acik", S.mod[k]));
   // N-EALD (basit gösterim; sayfalar Aşama 4'te)
   const ekran = bes && S.mod.eald;
-  if (typeof ealdCiz === "function") ealdCiz(ekran, o);
-  else {
-    const sat = ekran ? [["V L-N", fmt(o.V_LN, 1) + " V"], ["I", fmt(o.I, 2) + " A"], ["P", fmt(o.P) + " W"], ["Q", fmt(o.Q) + " VAr"]] : [["", ""], ["", ""], ["", ""], ["", ""]];
-    sat.forEach(([a, b], j) => { R.lcd[j].textContent = a; R.lcdB[j].textContent = b; });
-  }
-  R.yukBar.setAttribute("width", ekran ? (MW - 58) * Math.min(1, o.I / 5) : 0);   // CT 10/5 → 5 A tam ölçek
+  ealdCiz(ekran, o);
+  const yuk = ekran ? Math.min(1, o.I / 10) : 0;                // tam yük = CT primeri 10 A
+  R.yukBar.setAttribute("height", 156 * yuk); R.yukBar.setAttribute("y", MY + 254 - 156 * yuk);
   // N-CAR19T3
   R.bank.forEach((b, i) => {
     b.kol.setAttribute("y", S.car[i] ? b.y + 4 : b.y + 26);
@@ -348,12 +352,9 @@ function sahneGuncelle(o) {
   R.mpsTxt.classList.toggle("kotu", S.mps.acti);
   // konvertör ekranı (FUNC/DATA sayfaları Aşama 4'te)
   const konvVar = bes && S.mod.vvca;
-  if (typeof konvCiz === "function") konvCiz(konvVar, o);
-  else {
-    R.konvTxt.textContent = !konvVar ? "" : S.konv.alarm ? (Math.floor(S.t * 2) % 2 ? "OL" : "") : String(Math.round(o.n));
-    R.konvBirim.textContent = konvVar ? (S.konv.alarm ? "Aşırı yük alarmı" : "Hız (rpm)") : "";
-  }
+  konvCiz(konvVar, o);
   ledYak(R.konvAlarm, konvVar && !!S.konv.alarm);
+  ledYak(R.konvRun, tahrikCalisiyor());
   R.hizTxt.textContent = fmt(o.n) + " rpm";
   // güç akışı (jeneratör → şebeke pozitif)
   okAyarla(R.akP, o.P_elek, 1100, "url(#okP)", "url(#okP)");

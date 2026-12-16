@@ -150,6 +150,14 @@
               Bağlama anındaki akım darbesi, kilitli rotor empedansı (R<sub>1</sub> + R<sub>2</sub>' + j(X<sub>1</sub> + X<sub>2</sub>')) ve seri direnç üzerinden hesaplanan akımla başlar,
               hız farkı arttıkça (100 rpm'de iki katına kadar) büyür ve τ = 0,15 s ile söner.
               Tahrik dururken bağlı makine, sürtünmeyi karşılayan denge hızına (≈ 1500 rpm) oturur; ayrıksa τ = 2,5 s ile yavaşlar.</li>
+            <li><b>PM135EH emülatörü</b> N-EALD kılavuzundaki ölçüm menüsünü (Şekil 6) izler: TAB ile grup, ▲/▼ ile ekran, ESC/MENU ile ana menü.
+              İkizde Voltages, Currents, Powers, Min/Max, Energy, Phasor, Waveform, Basic Settings ve Device Info grupları var;
+              Demands, TOU, Harmonics, Spectrum, Digital I/O, Diagnostic ve Alarms yok. Model ideal sinüs ve dengeli üç faz kabul ettiği için THD ve dengesizlik 0 gösterilir.
+              Temel ayarlar cihazın varsayılanlarıdır (4LN3, PT 1); CT primeri 10 A (CT 10/5), nominal frekans 50 Hz. Min/Max grubunda ENTER kayıtları sıfırlar (ikize özgü kısayol).</li>
+            <li><b>Konvertör ekranı</b> kılavuzun Şekil 59–64'teki fotoğraflarına göre: FUNC/DATA ile hız (r/min: Hz ve A LED'leri birlikte) → akım → kW → tork % → gerilim (…U) → yük faktörü (…L).
+              Tahrik motoru kayıpları etiket verimlerinden (%50/%75/%100 yükte %78,1/%80/%79) "sabit + yük²" biçiminde hesaplanır;
+              mıknatıslanma akımı (≈ 3,2 A) ve 216 V üst gerilim fotoğraftaki noktadan alınır; yük faktörü = giriş gücü / 2 kW.
+              Bu yaklaşım fotoğraftaki noktayı (1541 rpm, %41 → 0,87 kW, 3,98 A, %43) tekrar üretir; fotoğrafta 0,86 kW, 3,97 A, %43.</li>
             <li><b>Korumalar:</b> N-MPS birinci dereceden ısıl modelle çalışır (τ = 120 s); sürekli akım ayarın 1,05 katını aşarsa açar.
               Konvertör, bağlıyken hız 1480 rpm'nin altına inerse (s.100) ya da tork %150'yi aşarsa 1,5 s sonra OL alarmı verir.
               Yolverici dirençleri 10 s'den uzun devrede kalırsa uyarı, 30 s'de aşırı ısınma uyarısı verilir (kılavuz yalnız "en kısa sürede" diyor).</li>
@@ -185,6 +193,7 @@
 <script src="js/model.js"></script>
 <script src="js/durum.js"></script>
 <script src="js/sahne.js"></script>
+<script src="js/ekranlar.js"></script>
 <script src="js/sekmeler.js"></script>
 <script src="js/ana.js"></script>
 </body>

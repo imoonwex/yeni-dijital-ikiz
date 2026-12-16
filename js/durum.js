@@ -34,6 +34,8 @@ const S = {
   // N-VVCA2K
   vvca: { start: false, pot: 0 },
   konv: { alarm: null, olSayac: 0, sayfa: 0 },
+  // N-EALD (PM135EH): ekran gezintisi, enerji sayaçları (Wh, VArh), min/max
+  eald: { grup: 0, ekran: 1, menu: null, imp: { P: 0, Q: 0 }, exp: { P: 0, Q: 0 }, mm: null },
   car: [false, false, false],
   ars: { km1: false, cb: 0, seq: null, direncSure: 0 },
   n: 0,                      // gerçek mil hızı (rpm)
@@ -192,6 +194,18 @@ function step(dt) {
     }
   }
   S.out = r;
+
+  // N-EALD sayaçları: yalnız analizör beslemeliyken
+  if (besleme() && S.mod.eald) {
+    const a = r ? MODEL.analizor(r) : null;
+    if (r) {
+      const yon = r.P_in >= 0 ? S.eald.imp : S.eald.exp;        // import: şebekeden makineye
+      yon.P += Math.abs(r.P_in) * dt / 3600; yon.Q += Math.abs(r.Q_in) * dt / 3600;
+    }
+    const v = a ? a.V_LN : 0, i = a ? a.I : 0, p = a ? a.P : 0, pf = a ? a.cos_phi : 0;
+    const mm = S.eald.mm || (S.eald.mm = { vMin: Infinity, vMax: 0, iMax: 0, pMax: 0, pfMin: Infinity });
+    if (a) { mm.vMin = Math.min(mm.vMin, v); mm.vMax = Math.max(mm.vMax, v); mm.iMax = Math.max(mm.iMax, i); mm.pMax = Math.max(mm.pMax, p); if (pf > 0.01) mm.pfMin = Math.min(mm.pfMin, pf); }
+  }
 
   // N-MPS termik (ters zamanlı, birinci derece): ısı → (I/I_ayar)², eşik 1,05²
   const I = r ? r.I + (r.I_darbe || 0) : 0;

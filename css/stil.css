@@ -179,9 +179,20 @@ footer.wrap { padding-block: 10px 30px; color: var(--muted); font-size: .82rem; 
 .soket { fill: #2b3138; stroke: #6c757d; }
 .lcd { fill: #10261a; stroke: #2b3138; stroke-width: 3; }
 .lcd-txt { font: 400 17px var(--font-data); fill: #7dff9a; }
+.lcd-txt.buyuk { font-size: 22px; } .lcd-txt.orta { font-size: 15px; } .lcd-txt.kucuk { font-size: 11.5px; } .lcd-txt.mini { font-size: 10px; }
+.lcd-txt.ters { fill: #10261a; }
+.lcd-bar { fill: #7dff9a; }
+.lcd-cizgi { stroke: #3f8a52; stroke-width: 1; fill: none; }
+.lcd-fazor { stroke-width: 2.5; stroke-linecap: round; }
+.lcd-fazor.v { stroke: #7dff9a; } .lcd-fazor.i { stroke: #ffd166; }
+.lcd-dalga { fill: none; stroke: #7dff9a; stroke-width: 1.8; }
+.lcd-dalga.i { stroke: #ffd166; stroke-dasharray: 4 2; }
+.birim-led { fill: #3a2020; } .birim-led.on { fill: #ff4d40; filter: drop-shadow(0 0 3px #ff4d40); }
+.s-lbl.kucuk { font-size: 11.5px; }
 .dugme { stroke: rgba(0,0,0,.35); stroke-width: 1.5; }
 .dugme.gri { fill: #cfd5db; } .dugme.siyah { fill: #23272b; } .dugme.yesil { fill: #2f9a4a; } .dugme.kirmizi { fill: #c9302c; }
 .dugme-txt { font: 700 12px var(--font-display); fill: #fff; letter-spacing: .03em; pointer-events: none; }
+.dugme.kucuk + .dugme-txt { font-size: 11px; }
 .dugme.gri + .dugme-txt { fill: #1d2731; }
 .bar-yuva { fill: #2b3138; }
 .bar-dolu { fill: var(--p); transition: width .2s; }

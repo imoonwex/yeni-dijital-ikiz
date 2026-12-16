@@ -72,7 +72,18 @@ window.GOMULU_VERI = {
    },
    "konvertor": {
     "OL_alt_rpm": 1480,
-    "sayfa": "100"
+    "sayfa": "100",
+    "ekran_ornegi": {
+     "kaynak": "Kılavuz Şekil 59–64 (FUNC/DATA ile gezilen konvertör ekranı fotoğrafları, aynı çalışma noktası)",
+     "n_rpm": 1541,
+     "I_A": 3.97,
+     "P_kW": 0.86,
+     "tork_yuzde": 41,
+     "V": 216,
+     "yuk_yuzde": 43,
+     "not": "Yük faktörü = P / 2 kW (N-VVCA2K gücü) ile tutuyor: 0,86/2 = %43. Tork %41 × 10,16 Nm × ω = 672 W mil gücü → η ≈ %78 (etiket: %50 yükte %78,1)."
+    },
+    "guc_W": 2000
    }
   },
   "olcumler": {

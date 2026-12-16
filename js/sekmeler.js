@@ -24,7 +24,10 @@ function renderKilavuz() {
       o.kompanzasyon.satirlar.map((r) => [fmt(r.bank), fmt(r.S), fmt(r.P), fmt(r.Q), fmt(r.I, 1), fmt(r.cos_phi, 2)])) +
     tablo(`${o.senkronustu.baslik} — s.${o.senkronustu.sayfa}`, H, o.senkronustu.satirlar.map(satir)) +
     tablo(`${a.baslik} — s.${a.sayfa}`, H, [satir(a)]) +
-    tablo(`${v.baslik} — s.${v.sayfa}`, [...H, "P_mek (W)", "Kayıp (W)"], [[...satir(v), fmt(v.P_mek_W), fmt(v.kayip_W)]]);
+    tablo(`${v.baslik} — s.${v.sayfa}`, [...H, "P_mek (W)", "Kayıp (W)"], [[...satir(v), fmt(v.P_mek_W), fmt(v.kayip_W)]]) +
+    (K.moduller.konvertor.ekran_ornegi ? (() => { const e = K.moduller.konvertor.ekran_ornegi;
+      return tablo(`Konvertör ekranı örneği — ${e.kaynak}`, ["Hız (r/min)", "Akım (A)", "Güç (kW)", "Tork (%)", "Gerilim (V)", "Yük faktörü (%)"],
+        [[fmt(e.n_rpm), fmt(e.I_A, 2), fmt(e.P_kW, 2), fmt(e.tork_yuzde), fmt(e.V), fmt(e.yuk_yuzde)]]); })() : "");
 }
 
 /* ---------- eşdeğer devre parametreleri ve karşılaştırma ---------- */
