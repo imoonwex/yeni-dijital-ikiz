@@ -144,12 +144,76 @@ footer.wrap { padding-block: 10px 30px; color: var(--muted); font-size: .82rem; 
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: .9rem; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 40; max-width: calc(100vw - 32px); }
 .toast.show { opacity: 1; }
 
-/* sahne yer tutucu (Aşama 3'te gerçek modüller gelecek) */
-.mod-box { fill: var(--panel-mod); stroke: var(--panel-mod-line); stroke-width: 2; }
-.mod-title { font: 700 18px var(--font-display); fill: var(--fg); letter-spacing: .05em; }
-.mod-sub { font: 500 13px var(--font-body); fill: var(--muted); }
+/* ---------- sahne (js/sahne.js) ---------- */
 .rack { fill: none; stroke: var(--stage-line); stroke-width: 3; }
+.mod-box { fill: var(--panel-mod); stroke: var(--panel-mod-line); stroke-width: 2; }
+.mod-band { fill: color-mix(in srgb, var(--band) 88%, transparent); }
+.mod-title { font: 700 19px var(--font-display); fill: #fff; letter-spacing: .05em; }
+.bench + .mod-title, svg > .mod-title { fill: var(--fg); }
+.mod-sub { font: 500 12.5px var(--font-body); fill: rgba(255,255,255,.82); }
+.s-lbl { font: 500 13px var(--font-body); fill: var(--muted); }
+.s-lbl.kalin { font-weight: 600; fill: var(--fg); }
+.s-val { font: 400 16px var(--font-data); fill: var(--fg); }
+.s-val.p { fill: var(--p); } .s-val.q { fill: var(--q); } .s-val.c { fill: var(--cap); } .s-val.kotu { fill: var(--bad); font-weight: 700; }
 .bench { fill: var(--surface-2); stroke: var(--panel-mod-line); stroke-width: 2; }
+.s-btn { cursor: pointer; }
+.s-btn:focus { outline: none; }
+.s-btn:focus-visible { outline: 3px solid var(--q); outline-offset: 2px; border-radius: 4px; }
+.s-btn:hover > :first-child { filter: brightness(1.12); }
+.led { fill: #4a5058; stroke: #22272d; stroke-width: 1.5; transition: fill .15s; }
+.led.on-g { fill: #4ade80; filter: drop-shadow(0 0 5px #4ade80); }
+.led.on-r { fill: #f87171; filter: drop-shadow(0 0 5px #f87171); }
+.led.on-y { fill: #fbbf24; filter: drop-shadow(0 0 5px #fbbf24); }
+.rocker-yuva { fill: #2b3138; }
+.rocker { fill: #6b2420; transition: fill .15s; }
+.rocker.acik { fill: #b3332b; }
+.rocker.on { fill: #ff4d40; filter: drop-shadow(0 0 4px #ff4d40); }
+.mcb { fill: #f4f5f6; stroke: #8b949e; stroke-width: 1.5; }
+.mcb-kol { fill: #2f3a46; transition: y .15s; }
+.kilit { fill: #c9ced4; stroke: #6c757d; stroke-width: 2; }
+.kilit-anahtar { fill: #3d4650; }
+.acil-taban { fill: #f5c400; stroke: #8a6d00; stroke-width: 2; }
+.acil { fill: #d8221a; stroke: #7a120d; stroke-width: 3; transition: r .1s; }
+.acil.basili { fill: #9e1712; }
+.acil-txt { font: 700 12px var(--font-display); fill: #fff; letter-spacing: .04em; pointer-events: none; }
+.soket { fill: #2b3138; stroke: #6c757d; }
+.lcd { fill: #10261a; stroke: #2b3138; stroke-width: 3; }
+.lcd-txt { font: 400 17px var(--font-data); fill: #7dff9a; }
+.dugme { stroke: rgba(0,0,0,.35); stroke-width: 1.5; }
+.dugme.gri { fill: #cfd5db; } .dugme.siyah { fill: #23272b; } .dugme.yesil { fill: #2f9a4a; } .dugme.kirmizi { fill: #c9302c; }
+.dugme-txt { font: 700 12px var(--font-display); fill: #fff; letter-spacing: .03em; pointer-events: none; }
+.dugme.gri + .dugme-txt { fill: #1d2731; }
+.bar-yuva { fill: #2b3138; }
+.bar-dolu { fill: var(--p); transition: width .2s; }
+.bar-dolu.sicak { fill: var(--bad); }
+.toggle-yuva { fill: #2b3138; }
+.toggle-kol { fill: #d9dde1; transition: y .15s; }
+.kond { stroke: var(--fg); stroke-width: 2.5; fill: none; }
+.doner { fill: #3a424b; stroke: #1d2228; stroke-width: 2; }
+.doner-kol { fill: #e9ecef; }
+.pot { fill: #2b3138; stroke: #111; stroke-width: 2; }
+.pot-cizgi { stroke: var(--muted); stroke-width: 2; }
+.pot-ibre { stroke: #f2f4f6; stroke-width: 5; stroke-linecap: round; }
+.teker { fill: #f5c400; stroke: #8a6d00; stroke-width: 2; }
+.teker-txt { font: 700 17px var(--font-data); fill: #2a2200; }
+.direnc { fill: #8a939c; stroke: #4a5058; transition: fill .2s; }
+.direnc.kisa { fill: none; stroke-dasharray: 3 3; }
+.direnc.sicak { fill: #ff7a2e; filter: drop-shadow(0 0 4px #ff7a2e); }
+.ruzgar-ok { stroke: var(--wind); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.kanat { fill: #e7ecf0; stroke: #7d8a96; stroke-width: 1.5; }
+.gobek { fill: var(--q); }
+.govde { fill: #4f6f8f; stroke: #2c4157; stroke-width: 2; }
+.kanatcik { stroke: #3c5670; stroke-width: 2; }
+.klemens { fill: #3c5670; }
+.mil { fill: #a9b2bb; stroke: #6c757d; }
+.kaplin { fill: #c66a1b; stroke: #7a3f0c; stroke-width: 2; }
+.bant { fill: #7a3f0c; }
+.pleksi { fill: color-mix(in srgb, var(--surface) 70%, transparent); stroke: var(--panel-mod-line); stroke-width: 2; }
+.yedi-seg-zemin { fill: #1a0d0d; }
+.yedi-seg { font: 400 40px var(--font-data); fill: #ff4d40; letter-spacing: .06em; }
+.akis { stroke-linecap: round; transition: stroke-width .2s; }
+.akis.p { stroke: var(--p); } .akis.q { stroke: var(--q); } .akis.c { stroke: var(--cap); }
+.ok-bas.p { fill: var(--p); } .ok-bas.q { fill: var(--q); } .ok-bas.c { fill: var(--cap); }
 
 @media (prefers-reduced-motion: reduce) { .live-dot.on { animation: none; } .toast { transition: none; } }
 

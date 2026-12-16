@@ -2,53 +2,42 @@
    Yapı h2-dijital-ikiz'deki tick/step/animate döngüsünden uyarlandı. */
 "use strict";
 
-/* ---------- simülasyon durumu (Aşama 2–3'te model ve durum makinesi eklenecek) ---------- */
-const S = {
-  t: 0,               // simülasyon zamanı (s)
-  speed: 1,           // zaman hızı
-  paused: false,
-  V_LL: 380,          // şebeke L-L gerilimi
-  sw: { run: false, t: 0 },
-};
-function step(dt) {
-  S.t += dt;
-  if (S.sw.run) S.sw.t += dt;
-}
+/* Durum (S), adım (step) ve eylemler js/durum.js'de; sahne js/sahne.js'de. */
 
 /* ---------- arayüz güncelleme ---------- */
+let sonUyari = "";
 function updateUi() {
   $("#simTime").textContent = mmss(S.t);
   $("#swTime").textContent = mmss(S.sw.t);
   $("#btnSw").textContent = S.sw.run ? "⏸ Durdur" : "▶ Başlat";
-  const dot = $("#liveDot");
-  dot.className = "live-dot " + (S.paused ? "wait" : "on");
-  $("#liveTxt").textContent = S.paused ? "Duraklatıldı" : "Canlı";
-}
+  const alarm = S.konv.alarm || S.mps.acti || S.ali.acil;
+  $("#liveDot").className = "live-dot " + (S.paused ? "wait" : alarm ? "err" : "on");
+  $("#liveTxt").textContent = S.paused ? "Duraklatıldı" : alarm ? "Alarm" : "Canlı";
 
-/* ---------- sahne yer tutucu: modüllerin gerçek setteki sırası ---------- */
-const MODULLER = [
-  ["N-ALI01", "Güç kaynağı"],
-  ["N-EALD", "Şebeke analizörü (PM135EH)"],
-  ["N-CAR19T3", "Kondansatör bankı"],
-  ["N-VVCA2K", "Hız kontrolörü"],
-  ["N-ARS", "Dirençli yolverici"],
-  ["N-MPS", "Motor koruma"],
-];
-(function modYerTutucu() {
-  const g = $("#modYer"), NS = "http://www.w3.org/2000/svg", w = 210, gap = 13, x0 = 40;
-  MODULLER.forEach(([ad, alt], i) => {
-    const x = x0 + i * (w + gap);
-    const r = document.createElementNS(NS, "rect");
-    Object.entries({ class: "mod-box", x, y: 40, width: w, height: 380, rx: 8 }).forEach(([k, v]) => r.setAttribute(k, v));
-    const t1 = document.createElementNS(NS, "text");
-    Object.entries({ class: "mod-title", x: x + w / 2, y: 75, "text-anchor": "middle" }).forEach(([k, v]) => t1.setAttribute(k, v));
-    t1.textContent = ad;
-    const t2 = document.createElementNS(NS, "text");
-    Object.entries({ class: "mod-sub", x: x + w / 2, y: 98, "text-anchor": "middle" }).forEach(([k, v]) => t2.setAttribute(k, v));
-    t2.textContent = alt;
-    g.append(r, t1, t2);
-  });
-})();
+  const o = ozet();
+  // anlık özet şeridi
+  $("#sN").textContent = fmt(o.n) + " rpm";
+  $("#sS").textContent = "s = " + (o.n > 1 ? fmtIsaret(100 * o.s, 2) + " %" : "—") + " · " + fmt(o.n / 30, 1) + " Hz";
+  const m = $("#sMode"); m.textContent = o.mod; m.className = "mode-tag " + o.modSinif;
+  $("#sPm").textContent = fmt(o.P_mek) + " W";
+  $("#sT").textContent = "T = " + fmt(o.T, 2) + " Nm · %" + fmt(o.tork_yuzde);
+  $("#sP").textContent = "P " + fmt(o.P) + " W";
+  $("#sQS").textContent = "Q " + fmt(o.Q) + " VAr · S " + fmt(o.S) + " VA";
+  $("#sI").textContent = fmt(o.I, 2) + " A";
+  $("#sPf").textContent = "cos φ = " + fmt(o.cos_phi, 2) + " · V " + fmt(o.V_LL) + " V";
+  $("#sQc").textContent = fmt(o.Qc) + " VAr";
+  $("#sBank").textContent = o.bank + " / 3 kademe";
+  $("#sPg").textContent = "P " + fmt(o.P_elek) + " W";
+  $("#sQg").textContent = "Q " + fmt(-o.Q_in) + " VAr" + (o.bagli ? (o.Q_in > 0 ? " (şebekeden)" : " (şebekeye)") : "");
+
+  // uyarılar ve sıradaki adım
+  const u = etkinUyarilar(), adim = siradakiAdim();
+  const html = u.map(([t, c]) => `<li class="${c === "kotu" ? "bad" : "warn"}">${t}</li>`).join("") + `<li class="ok"><b>Sıradaki adım:</b> ${adim}</li>`;
+  if (html !== sonUyari) { $("#alerts").innerHTML = html; sonUyari = html; }
+
+  sahneGuncelle(o);
+  while (S.olay.length) { const b = S.olay.shift(); toast(b.metin, b.tur === "bilgi" ? 2600 : 4500); }
+}
 
 /* ---------- sekmeler ---------- */
 document.querySelectorAll(".tab").forEach((tb) => tb.addEventListener("click", () => {
@@ -87,6 +76,7 @@ $("#vSeg").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   S.V_LL = +b.dataset.v;
   document.querySelectorAll("#vSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  motorlamaOnbellek.clear();
   toast("Şebeke gerilimi: " + S.V_LL + " V (L-L)");
 });
 $("#btnSw").addEventListener("click", () => { S.sw.run = !S.sw.run; updateUi(); });
@@ -106,6 +96,7 @@ function tick(rdt) {
     const n = Math.max(1, Math.ceil(simDt / 0.05)), h = simDt / n;   // 50 ms'lik alt adımlar
     for (let i = 0; i < n; i++) step(h);
   }
+  sahneAnim(rdt);
   uiAcc += rdt;
   if (uiAcc > 0.2) { uiAcc = 0; updateUi(); }
 }
@@ -115,7 +106,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-window.__ikiz = { S, VERI, MODEL: window.MODEL, step, tick };
+window.__ikiz = { S, VERI, MODEL: window.MODEL, EYLEM, step, tick, ozet };
+
+sahneKur();
 
 renderModelNotlari(); updateUi();
 veriYukle().then(() => { renderModelNotlari(); });

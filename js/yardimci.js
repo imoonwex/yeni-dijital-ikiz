@@ -11,7 +11,9 @@ function fmt(x, d = 0) {
 // İşaretli sayı (+/−), hata yüzdeleri için
 function fmtIsaret(x, d = 1) {
   if (x == null || !isFinite(x)) return "—";
-  return (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), d);
+  const m = fmt(Math.abs(x), d);
+  if (Math.abs(x) < 0.5 * Math.pow(10, -d)) return m;          // yuvarlanınca sıfırsa işaret koyma
+  return (x > 0 ? "+" : "−") + m;
 }
 function mmss(t) {
   const s = Math.floor(t), m = Math.floor(s / 60);

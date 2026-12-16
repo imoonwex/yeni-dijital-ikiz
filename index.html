@@ -39,16 +39,9 @@
 
 <main class="wrap">
   <section class="lab">
-    <!-- Deney rafı: üstte panel modülleri, altta motor-jeneratör grubu (Aşama 3'te etkileşimli olacak) -->
+    <!-- Deney rafı: üstte panel modülleri, altta motor-jeneratör grubu (js/sahne.js kurar) -->
     <div class="stage" id="sahne">
-      <svg id="sahneSvg" viewBox="0 0 1400 820" role="img" aria-label="AEL-WPPI deney rafı">
-        <rect class="rack" x="20" y="20" width="1360" height="420" rx="10"/>
-        <g id="modYer"></g>
-        <rect class="bench" x="60" y="520" width="1280" height="250" rx="12"/>
-        <text class="mod-title" x="700" y="560" text-anchor="middle">N-GMG1.25K3PH · Motor-jeneratör grubu</text>
-        <text class="mod-sub" x="700" y="590" text-anchor="middle">1,5 kW tahrik motoru (türbin simülatörü) — mil kaplini — 1,1 kW sincap kafesli indüksiyon jeneratörü</text>
-        <text class="mod-sub" x="700" y="680" text-anchor="middle" font-style="italic">Sahne Aşama 3'te gelecek</text>
-      </svg>
+      <svg id="sahneSvg" viewBox="0 0 1400 820" role="group" aria-label="AEL-WPPI deney rafı: butonlara tıklayın ya da Tab ile gezip Enter ile basın"></svg>
     </div>
 
     <aside class="console" aria-label="Kontrol konsolu">
@@ -79,7 +72,7 @@
       </div>
       <div class="panel">
         <h2>Durum ve uyarılar</h2>
-        <ul class="alerts" id="alerts"><li>Set kapalı. Başlamak için N-ALI01'i açın.</li></ul>
+        <ul class="alerts" id="alerts"></ul>
         <p class="src" id="veriKaynak">Veri kaynağı: yükleniyor…</p>
       </div>
     </aside>
@@ -152,7 +145,14 @@
               Bu yüzden oturtmada ağırlığı 0,2; P ve tork sapması yukarıdaki tabloda görülüyor, Q ve I ise iyi tutuyor.</li>
             <li><b>Akımlar 0,1 A çözünürlükle</b> okunmuş (2,0 / 1,5 / 1,0 / 0,8 A); kompanzasyondaki %10'luk akım sapması bu yuvarlamanın mertebesinde.</li>
             <li><b>N-EALD işaret kuralı</b> (s.72, s.99): P her zaman pozitif okunur; üretimde Q negatif (jeneratör reaktif tüketir), motor modunda Q pozitif. Model iç hesapta yük yönü kuralını kullanır, ekrana bu kurala çevirip yazar.</li>
-            <li>Geçici durumlar (bağlama darbesi, hız oturması) Aşama 3'te birinci dereceden yaklaşımla eklenecek; burada yalnız kararlı hal var.</li>
+            <li><b>Geçici durumlar eğitsel yaklaşımdır</b> (kılavuzda ölçüm yok):
+              hız potansiyometreye τ = 0,5 s ile oturur (konvertör hızı tutar; bağlıyken jeneratör torku hızı değiştirmez).
+              Bağlama anındaki akım darbesi, kilitli rotor empedansı (R<sub>1</sub> + R<sub>2</sub>' + j(X<sub>1</sub> + X<sub>2</sub>')) ve seri direnç üzerinden hesaplanan akımla başlar,
+              hız farkı arttıkça (100 rpm'de iki katına kadar) büyür ve τ = 0,15 s ile söner.
+              Tahrik dururken bağlı makine, sürtünmeyi karşılayan denge hızına (≈ 1500 rpm) oturur; ayrıksa τ = 2,5 s ile yavaşlar.</li>
+            <li><b>Korumalar:</b> N-MPS birinci dereceden ısıl modelle çalışır (τ = 120 s); sürekli akım ayarın 1,05 katını aşarsa açar.
+              Konvertör, bağlıyken hız 1480 rpm'nin altına inerse (s.100) ya da tork %150'yi aşarsa 1,5 s sonra OL alarmı verir.
+              Yolverici dirençleri 10 s'den uzun devrede kalırsa uyarı, 30 s'de aşırı ısınma uyarısı verilir (kılavuz yalnız "en kısa sürede" diyor).</li>
           </ul>
         </section>
         <section>
@@ -183,6 +183,8 @@
 <script src="js/gomulu_veri.js"></script>
 <script src="js/veri.js"></script>
 <script src="js/model.js"></script>
+<script src="js/durum.js"></script>
+<script src="js/sahne.js"></script>
 <script src="js/sekmeler.js"></script>
 <script src="js/ana.js"></script>
 </body>
