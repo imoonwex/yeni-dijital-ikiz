@@ -110,10 +110,67 @@
     <div class="tabpanel" role="tabpanel" id="tp4" aria-labelledby="tb4" hidden><p class="yakinda">Verim ve Sankey diyagramı Aşama 6'da eklenecek.</p></div>
     <div class="tabpanel" role="tabpanel" id="tp5" aria-labelledby="tb5" hidden><p class="yakinda">Deney föyü ve quiz Aşama 6'da eklenecek.</p></div>
     <div class="tabpanel" role="tabpanel" id="tp6" aria-labelledby="tb6" hidden>
-      <h3>Kılavuzdaki ölçümler (Edibon testleri)</h3>
       <p class="src" id="notKaynak"></p>
-      <div id="kilavuzTablolar"></div>
-      <p class="yakinda">Eşdeğer devre parametreleri ve model–ölçüm karşılaştırması Aşama 2'de eklenecek.</p>
+      <div class="notlar">
+        <section>
+          <h3>Eşdeğer devre modeli</h3>
+          <p>Makine, faz başına T-eşdeğer devresiyle (yıldız) kararlı halde çözülür:
+            şebeke → N-ARS seri direnci (99 / 66 / 33 / 0 Ω) → jeneratör uçları (N-EALD burada ölçer, kondansatörler buraya bağlı)
+            → R<sub>1</sub> + jX<sub>1</sub> → hava aralığı E → (R<sub>fe</sub> ∥ jX<sub>m</sub>(E)) ∥ (R<sub>2</sub>'/s + jX<sub>2</sub>').
+            Kayma s = (n<sub>s</sub> − n)/n<sub>s</sub>, n<sub>s</sub> = 60·f/p = 1500 rpm. Parametreler <code>araclar/model_oturt.js</code> ile
+            kılavuz ölçümlerine en küçük kareler yöntemiyle oturtuldu (<code>veri/model.json</code>).</p>
+          <div id="modelParam"></div>
+        </section>
+        <section>
+          <div id="modelKars"></div>
+          <p class="hint"><span class="hata iyi">≤ %5</span> <span class="hata orta">%5–10</span> <span class="hata kotu">&gt; %10</span>
+            <span class="hata dusuk-agirlik">&gt; %10, düşük ağırlıklı nokta</span> · Kompanzasyon satırlarında hız, model P = 400 W verecek şekilde ayarlanır.</p>
+        </section>
+        <section class="md-kutu">
+          <h3>Model deneme</h3>
+          <p class="hint">Hızı, kondansatör kademesini ve yolverici direncini seçin; modelin kararlı hal sonucu ve N-EALD'nin göstereceği değerler.</p>
+          <div class="md-giris">
+            <label>Hız <b id="mdNv">1578 rpm</b><input type="range" id="mdN" min="1450" max="1620" step="1" value="1578"></label>
+            <label>Kondansatör <select id="mdBank"><option value="0">0 kademe</option><option value="1">1 kademe</option><option value="2">2 kademe</option><option value="3">3 kademe</option></select></label>
+            <label>Yolverici <select id="mdR"><option value="0">0 Ω (CB3 kapalı)</option><option value="33">33 Ω</option><option value="66">66 Ω</option><option value="99">99 Ω (yalnız KM1)</option></select></label>
+            <label>Şebeke <select id="mdV"><option value="380">380 V</option><option value="400">400 V</option></select></label>
+          </div>
+          <div id="mdOut"></div>
+        </section>
+        <section>
+          <h3>Varsayımlar ve sonuçlar</h3>
+          <ul>
+            <li><b>Kalibrasyon gerilimi 380 V.</b> Kılavuz ölçümlerinden S/(√3·I) ≈ 361–380 V çıkıyor. 380 V ve 370 V ile oturtma aynı kalitede, 400 V ile hata yaklaşık iki katına çıkıyor.
+              Kondansatör kademesi 380 V'ta Qc = 3·219²·2π·50·7 µF ≈ 318 VAr; ölçülen kademe farkları 363 / 320 / 259 VAr (ort. ≈ 314 VAr) bununla uyumlu. Kılavuzdaki 349 VAr 230 V faz gerilimi içindir.</li>
+            <li><b>X<sub>2</sub>' = X<sub>1</sub></b> varsayıldı; kılavuzda boşta/kilitli rotor deneyi yok, ikisi ayrı belirlenemez.</li>
+            <li><b>Belirlenemeyen parametreler:</b> "sınırda" işaretli parametreler arama sınırına dayandı. Kılavuzdaki noktalar 1490–1590 rpm gibi dar bir aralıkta; X<sub>1</sub>, doyma dikliği k ve sürtünme torku bu aralıkta sonuca çok az etki ediyor.
+              Fiziksel olarak daha olağan sınırlarla (X<sub>1</sub> ≥ 4 Ω, k ≥ 3, T<sub>sür</sub> ≥ 0,25 Nm) yapılan deneme oturtması neredeyse aynı uyumu verdi (amaç 0,055 / 0,046), yani sonuçlar bu seçime duyarlı değil. Uydurma değer kullanmamak için saf veri oturtması tutuldu.</li>
+            <li><b>Doyma gerekli:</b> mıknatıslanma reaktansı senkronizasyon anında (≈ 183 V) yüksek, tam gerilimde düşük; sabit X<sub>m</sub> ile iki durum birlikte tutturulamıyor.</li>
+            <li><b>R<sub>1</sub> yüksek çıkıyor:</b> tork göstergesinden hesaplanan mekanik güç (1343 W) ile elektrik gücü (879 W) arasındaki 464 W kayıp büyük ölçüde stator bakır kaybına yükleniyor.
+              Konvertörün tork yüzdesi bir tahmin olduğundan tahrik motorunun kendi kayıpları da buraya karışmış olabilir.</li>
+            <li><b>1490 rpm (senkronaltı) düşük ağırlıklı:</b> P = 307 W ve tork −%13 büyük olasılıkla tahrik motoru ve konvertör etkilerini de içeriyor; bu modelde yalnız jeneratör var.
+              Bu yüzden oturtmada ağırlığı 0,2; P ve tork sapması yukarıdaki tabloda görülüyor, Q ve I ise iyi tutuyor.</li>
+            <li><b>Akımlar 0,1 A çözünürlükle</b> okunmuş (2,0 / 1,5 / 1,0 / 0,8 A); kompanzasyondaki %10'luk akım sapması bu yuvarlamanın mertebesinde.</li>
+            <li><b>N-EALD işaret kuralı</b> (s.72, s.99): P her zaman pozitif okunur; üretimde Q negatif (jeneratör reaktif tüketir), motor modunda Q pozitif. Model iç hesapta yük yönü kuralını kullanır, ekrana bu kurala çevirip yazar.</li>
+            <li>Geçici durumlar (bağlama darbesi, hız oturması) Aşama 3'te birinci dereceden yaklaşımla eklenecek; burada yalnız kararlı hal var.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Açık sorular için verilen kararlar</h3>
+          <ul>
+            <li><b>N-MPS ayar aralığı:</b> modül açıklaması 1,6–2,5 A diyor, deneyler (s.44, 82, 95, 103) 2,6 A istiyor. İkizde tekerlek 1,6–2,6 A, varsayılan 2,6 A.</li>
+            <li><b>Analizör:</b> kılavuz fotoğraflarında Carlo Gavazzi EM26-96 görünüyor; laboratuvardaki N-EALD modülünde SATEC PM135EH var. İkiz PM135EH arayüzünü kullanır.</li>
+            <li><b>Nominal tork:</b> verim bölümünde bir yerde T<sub>n</sub> = 10,6 Nm yazıyor; hesaplar 10,16 Nm ile tutuyor (0,80 · 10,16 · 2π·1578/60 ≈ 1343 W). İkiz 10,16 Nm kullanır.</li>
+            <li><b>1578 rpm'de iki test:</b> s.87 (908 W, %77) ve s.103 (879 W, %80). İkisi de oturtmaya eşit ağırlıkla girdi; model ikisinin arasında kalıyor.</li>
+            <li><b>Kompanzasyon metni</b> "1,5 A" diyor, tablo 0 bank için 2,0 A veriyor; tablo esas alındı.</li>
+            <li><b>Kendi laboratuvar ölçümleri:</b> şimdilik yok; <code>veri/lab_olcumleri.json</code> şablonu hazır.</li>
+          </ul>
+        </section>
+        <section>
+          <h3>Kılavuzdaki ölçümler (Edibon testleri)</h3>
+          <div id="kilavuzTablolar"></div>
+        </section>
+      </div>
     </div>
   </section>
 </main>
@@ -121,9 +178,12 @@
 <footer class="wrap">Veriler: EDIBON AEL-WPPI Practical Exercises Manual (Ocak 2021) — Edibon mühendislerinin test ölçümleri. Eğitim amaçlı simülasyondur.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- Sıra önemli: önce gömülü yedek, sonra veri okuyucu, en son ana döngü -->
+<!-- Sıra önemli: yardımcılar → gömülü yedek → veri okuyucu → model → sekmeler → en son ana döngü -->
+<script src="js/yardimci.js"></script>
 <script src="js/gomulu_veri.js"></script>
 <script src="js/veri.js"></script>
+<script src="js/model.js"></script>
+<script src="js/sekmeler.js"></script>
 <script src="js/ana.js"></script>
 </body>
 </html>

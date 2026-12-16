@@ -2,22 +2,6 @@
    Yapı h2-dijital-ikiz'deki tick/step/animate döngüsünden uyarlandı. */
 "use strict";
 
-const $ = (s) => document.querySelector(s);
-
-/* ---------- sayı biçimi (Türkçe: ondalık virgül) ---------- */
-function fmt(x, d = 0) {
-  if (x == null || !isFinite(x)) return "—";
-  return x.toLocaleString("tr-TR", { minimumFractionDigits: d, maximumFractionDigits: d });
-}
-function mmss(t) {
-  const s = Math.floor(t), m = Math.floor(s / 60);
-  return (m < 100 ? String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0");
-}
-function toast(msg, ms = 2600) {
-  const e = $("#toast"); e.textContent = msg; e.classList.add("show");
-  clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove("show"), ms);
-}
-
 /* ---------- simülasyon durumu (Aşama 2–3'te model ve durum makinesi eklenecek) ---------- */
 const S = {
   t: 0,               // simülasyon zamanı (s)
@@ -65,33 +49,6 @@ const MODULLER = [
     g.append(r, t1, t2);
   });
 })();
-
-/* ---------- Model notları: kılavuz ölçüm tabloları (veri yüklemesini görmek için) ---------- */
-function tablo(baslik, basliklar, satirlar) {
-  const th = basliklar.map((h) => `<th>${h}</th>`).join("");
-  const tr = satirlar.map((r) => "<tr>" + r.map((c) => `<td>${c}</td>`).join("") + "</tr>").join("");
-  return `<div class="tbl-wrap"><table class="tbl"><caption>${baslik}</caption><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
-}
-function renderKilavuz() {
-  const K = VERI.kilavuz, kutu = $("#kilavuzTablolar");
-  if (!K) { kutu.innerHTML = '<p class="src warn">Kılavuz verisi bulunamadı (gömülü yedek de yok).</p>'; return; }
-  const o = K.olcumler, s = o.senkronizasyon, a = o.senkronalti, v = o.verim;
-  const H = ["n (rpm)", "Tork", "T (Nm)", "S (VA)", "P (W)", "Q (VAr)", "I (A)", "cos φ"];
-  const satir = (r) => [fmt(r.n), "%" + fmt(r.tork_yuzde), fmt(r.T, 2), fmt(r.S), fmt(r.P), fmt(r.Q), fmt(r.I, 1), fmt(r.cos_phi, 2)];
-  kutu.innerHTML =
-    tablo(`${s.baslik} — s.${s.sayfa}`, ["n (rpm)", "R seri (Ω/faz)", "V_LN (V)", "I (A)", "P/faz (W)", "P toplam (W)"],
-      [[fmt(s.n_rpm), fmt(s.R_seri_ohm), fmt(s.V_LN), s.I_A.map((x) => fmt(x, 2)).join("–"), s.P_faz_W.join("–"), "≈ " + fmt(s.P_toplam_W)]]) +
-    tablo(`${o.kompanzasyon.baslik} — s.${o.kompanzasyon.sayfa}`, ["Bank", "S (VA)", "P (W)", "Q (VAr)", "I (A)", "cos φ"],
-      o.kompanzasyon.satirlar.map((r) => [fmt(r.bank), fmt(r.S), fmt(r.P), fmt(r.Q), fmt(r.I, 1), fmt(r.cos_phi, 2)])) +
-    tablo(`${o.senkronustu.baslik} — s.${o.senkronustu.sayfa}`, H, o.senkronustu.satirlar.map(satir)) +
-    tablo(`${a.baslik} — s.${a.sayfa}`, H, [satir(a)]) +
-    tablo(`${v.baslik} — s.${v.sayfa}`, [...H, "P_mek (W)", "Kayıp (W)"], [[...satir(v), fmt(v.P_mek_W), fmt(v.kayip_W)]]);
-}
-function renderKaynak() {
-  const json = VERI.kaynak === "json";
-  const txt = json ? "Veri kaynağı: veri/kilavuz_olcumleri.json" : "Veri kaynağı: gömülü yedek (JSON okunamadı)";
-  [$("#veriKaynak"), $("#notKaynak")].forEach((e) => { e.textContent = txt; e.classList.toggle("warn", !json); });
-}
 
 /* ---------- sekmeler ---------- */
 document.querySelectorAll(".tab").forEach((tb) => tb.addEventListener("click", () => {
@@ -158,8 +115,14 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-window.__ikiz = { S, VERI, step, tick };
+window.__ikiz = { S, VERI, MODEL: window.MODEL, step, tick };
 
-renderKilavuz(); renderKaynak(); updateUi();
-veriYukle().then(() => { renderKilavuz(); renderKaynak(); });
+renderModelNotlari(); updateUi();
+veriYukle().then(() => { renderModelNotlari(); });
 requestAnimationFrame(frame);
+
+/* ---------- adresle sekme açma: index.html#notlar gibi ---------- */
+const SEKME_ADRES = { konu: "tb1", grafikler: "tb2", tablo: "tb3", verim: "tb4", foy: "tb5", notlar: "tb6" };
+function adrestenSekme() { const id = SEKME_ADRES[location.hash.slice(1)]; if (id) $("#" + id).click(); }
+window.addEventListener("hashchange", adrestenSekme);
+adrestenSekme();

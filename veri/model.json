@@ -1,0 +1,358 @@
+{
+  "surum": 1,
+  "olusturma": "2026-12-16",
+  "aciklama": "araclar/model_oturt.js ile kilavuz_olcumleri.json'a oturtuldu. Elle değiştirmeyin; betiği yeniden çalıştırın.",
+  "V_LL_kalibrasyon": 380,
+  "amac": 0.04558,
+  "parametreler": {
+    "R1": 14.294,
+    "X1": 1,
+    "R2": 7.4948,
+    "Xm0": 271.89,
+    "E0": 208.02,
+    "k": 1.5,
+    "Rfe": 9444,
+    "Tsur": 0.02,
+    "X2": 1
+  },
+  "birimler": {
+    "R1": "Ω",
+    "X1": "Ω",
+    "R2": "Ω",
+    "Xm0": "Ω",
+    "E0": "V",
+    "k": "",
+    "Rfe": "Ω",
+    "Tsur": "Nm"
+  },
+  "aciklamalar": {
+    "R1": "stator sargı direnci (faz başına)",
+    "X1": "stator kaçak reaktansı (X2' = X1 varsayıldı)",
+    "R2": "rotor direnci, statora indirgenmiş (R2')",
+    "Xm0": "doymamış mıknatıslanma reaktansı",
+    "E0": "doyma eğrisinin dirsek gerilimi (faz)",
+    "k": "doyma eğrisinin dikliği",
+    "Rfe": "demir kaybı eşdeğer direnci",
+    "Tsur": "sürtünme + vantilasyon torku (tahrik motoru kayıpları dahil)"
+  },
+  "arama_sinirlari": {
+    "R1": [
+      1,
+      30
+    ],
+    "X1": [
+      1,
+      40
+    ],
+    "R2": [
+      1,
+      30
+    ],
+    "Xm0": [
+      60,
+      2000
+    ],
+    "E0": [
+      80,
+      400
+    ],
+    "k": [
+      1.5,
+      20
+    ],
+    "Rfe": [
+      200,
+      20000
+    ],
+    "Tsur": [
+      0.02,
+      3
+    ]
+  },
+  "sinirda": [
+    "X1",
+    "k",
+    "Tsur"
+  ],
+  "karsilastirma": [
+    {
+      "nokta": "Senkronizasyon 1501 rpm, 99 Ω",
+      "agirlik": 1,
+      "buyukluk": "V_LN",
+      "birim": "V",
+      "olcum": 183,
+      "model": 177.389,
+      "hata_yuzde": -3.1
+    },
+    {
+      "nokta": "Senkronizasyon 1501 rpm, 99 Ω",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 1.18,
+      "model": 1.145,
+      "hata_yuzde": -3
+    },
+    {
+      "nokta": "Senkronizasyon 1501 rpm, 99 Ω",
+      "agirlik": 1,
+      "buyukluk": "P",
+      "birim": "W",
+      "olcum": 50,
+      "model": 57.795,
+      "hata_yuzde": 15.6
+    },
+    {
+      "nokta": "Senkronüstü 1590 rpm (test teorik)",
+      "agirlik": 1,
+      "buyukluk": "P",
+      "birim": "W",
+      "olcum": 1003,
+      "model": 1059.895,
+      "hata_yuzde": 5.7
+    },
+    {
+      "nokta": "Senkronüstü 1590 rpm (test teorik)",
+      "agirlik": 1,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": -1485,
+      "model": -1501.243,
+      "hata_yuzde": -1.1
+    },
+    {
+      "nokta": "Senkronüstü 1590 rpm (test teorik)",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 2.8,
+      "model": 2.792,
+      "hata_yuzde": -0.3
+    },
+    {
+      "nokta": "Senkronüstü 1590 rpm (test teorik)",
+      "agirlik": 1,
+      "buyukluk": "T",
+      "birim": "Nm",
+      "olcum": 8.73,
+      "model": 9.015,
+      "hata_yuzde": 3.3
+    },
+    {
+      "nokta": "Senkronüstü 1578 rpm (test A)",
+      "agirlik": 1,
+      "buyukluk": "P",
+      "birim": "W",
+      "olcum": 908,
+      "model": 887.607,
+      "hata_yuzde": -2.2
+    },
+    {
+      "nokta": "Senkronüstü 1578 rpm (test A)",
+      "agirlik": 1,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": -1412,
+      "model": -1429.424,
+      "hata_yuzde": -1.2
+    },
+    {
+      "nokta": "Senkronüstü 1578 rpm (test A)",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 2.6,
+      "model": 2.556,
+      "hata_yuzde": -1.7
+    },
+    {
+      "nokta": "Senkronüstü 1578 rpm (test A)",
+      "agirlik": 1,
+      "buyukluk": "T",
+      "birim": "Nm",
+      "olcum": 7.82,
+      "model": 7.57,
+      "hata_yuzde": -3.2
+    },
+    {
+      "nokta": "Verim 1578 rpm (test B)",
+      "agirlik": 1,
+      "buyukluk": "P",
+      "birim": "W",
+      "olcum": 879,
+      "model": 887.607,
+      "hata_yuzde": 1
+    },
+    {
+      "nokta": "Verim 1578 rpm (test B)",
+      "agirlik": 1,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": -1398,
+      "model": -1429.424,
+      "hata_yuzde": -2.2
+    },
+    {
+      "nokta": "Verim 1578 rpm (test B)",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 2.6,
+      "model": 2.556,
+      "hata_yuzde": -1.7
+    },
+    {
+      "nokta": "Verim 1578 rpm (test B)",
+      "agirlik": 1,
+      "buyukluk": "T",
+      "birim": "Nm",
+      "olcum": 8.13,
+      "model": 7.57,
+      "hata_yuzde": -6.9
+    },
+    {
+      "nokta": "Senkronaltı 1490 rpm",
+      "agirlik": 0.2,
+      "buyukluk": "P",
+      "birim": "W",
+      "olcum": 307,
+      "model": 248.326,
+      "hata_yuzde": -19.1
+    },
+    {
+      "nokta": "Senkronaltı 1490 rpm",
+      "agirlik": 0.2,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": 1005,
+      "model": 1034.853,
+      "hata_yuzde": 3
+    },
+    {
+      "nokta": "Senkronaltı 1490 rpm",
+      "agirlik": 0.2,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 1.6,
+      "model": 1.617,
+      "hata_yuzde": 1.1
+    },
+    {
+      "nokta": "Senkronaltı 1490 rpm",
+      "agirlik": 0.2,
+      "buyukluk": "T",
+      "birim": "Nm",
+      "olcum": -1.32,
+      "model": -0.755,
+      "hata_yuzde": 42.8
+    },
+    {
+      "nokta": "Kompanzasyon 0 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": -1253,
+      "model": -1243.849,
+      "hata_yuzde": 0.7
+    },
+    {
+      "nokta": "Kompanzasyon 0 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 2,
+      "model": 1.985,
+      "hata_yuzde": -0.7
+    },
+    {
+      "nokta": "Kompanzasyon 0 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "n",
+      "birim": "rpm",
+      "olcum": null,
+      "model": 1542.255,
+      "hata_yuzde": null
+    },
+    {
+      "nokta": "Kompanzasyon 1 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": -890,
+      "model": -926.297,
+      "hata_yuzde": -4.1
+    },
+    {
+      "nokta": "Kompanzasyon 1 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 1.5,
+      "model": 1.533,
+      "hata_yuzde": 2.2
+    },
+    {
+      "nokta": "Kompanzasyon 1 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "n",
+      "birim": "rpm",
+      "olcum": null,
+      "model": 1542.255,
+      "hata_yuzde": null
+    },
+    {
+      "nokta": "Kompanzasyon 2 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": -570,
+      "model": -608.744,
+      "hata_yuzde": -6.8
+    },
+    {
+      "nokta": "Kompanzasyon 2 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 1,
+      "model": 1.107,
+      "hata_yuzde": 10.7
+    },
+    {
+      "nokta": "Kompanzasyon 2 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "n",
+      "birim": "rpm",
+      "olcum": null,
+      "model": 1542.255,
+      "hata_yuzde": null
+    },
+    {
+      "nokta": "Kompanzasyon 3 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "Q",
+      "birim": "VAr",
+      "olcum": -311,
+      "model": -291.192,
+      "hata_yuzde": 6.4
+    },
+    {
+      "nokta": "Kompanzasyon 3 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "I",
+      "birim": "A",
+      "olcum": 0.8,
+      "model": 0.752,
+      "hata_yuzde": -6
+    },
+    {
+      "nokta": "Kompanzasyon 3 bank, P = 400 W",
+      "agirlik": 1,
+      "buyukluk": "n",
+      "birim": "rpm",
+      "olcum": null,
+      "model": 1542.255,
+      "hata_yuzde": null
+    }
+  ]
+}

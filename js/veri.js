@@ -4,15 +4,23 @@
 
 const VERI = {
   kilavuz: null,      // veri/kilavuz_olcumleri.json
+  model: null,        // veri/model.json (oturtulmuş eşdeğer devre parametreleri)
   lab: [],            // veri/lab_olcumleri.json → noktalar (boş olabilir)
-  kaynak: "gomulu",   // "json" | "gomulu"
+  kaynak: "gomulu",   // kılavuz verisi: "json" | "gomulu"
+  modelKaynak: "gomulu",
 };
 
 // Gömülü yedekle hemen başla: sayfa JSON gelmeden de çalışsın.
 (function () {
   const g = window.GOMULU_VERI || {};
   VERI.kilavuz = g.kilavuz || null;
+  VERI.model = g.model || null;
 })();
+
+function modelGecerli(d) {
+  const p = d && d.parametreler;
+  return !!p && ["R1", "X1", "X2", "R2", "Xm0", "E0", "k", "Rfe", "Tsur"].every((a) => isFinite(p[a]) && p[a] > 0);
+}
 
 function kilavuzGecerli(d) {
   const o = d && d.olcumler;
@@ -40,6 +48,16 @@ async function veriYukle() {
   } catch (e) {
     VERI.kaynak = "gomulu";
     console.warn("[veri] JSON okunamadı, gömülü yedek kullanılıyor:", e.message);
+  }
+  try {
+    const m = await jsonOku("veri/model.json");
+    if (!modelGecerli(m)) throw new Error("model.json biçimi hatalı");
+    VERI.model = m;
+    VERI.modelKaynak = "json";
+    console.info("[veri] model.json yüklendi");
+  } catch (e) {
+    VERI.modelKaynak = "gomulu";
+    console.warn("[veri] model.json okunamadı, gömülü yedek kullanılıyor:", e.message);
   }
   // Kendi laboratuvar ölçümleri (isteğe bağlı; yoksa ya da boşsa sessizce geç)
   try {
