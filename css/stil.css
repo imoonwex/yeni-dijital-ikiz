@@ -328,9 +328,6 @@ dialog#yardim::backdrop { background: rgba(5, 12, 20, .55); }
 /* ---------- Küçük ekran: sahne kaydırılabilir, düğmeler dokunulabilir boyutta kalır ---------- */
 .mobil-ipucu { display: none; }
 @media (max-width: 760px) {
-  .stage { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .stage svg { width: 980px; max-width: none; }
-  .mobil-ipucu { display: block; }
   header .wrap { padding-block: 10px; }
   .brand p { display: none; }
   .tab { padding: 10px 12px; font-size: .86rem; }

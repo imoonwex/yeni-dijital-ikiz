@@ -63,10 +63,41 @@ function dugme(g, x, y, w, h, metin, sinif, etiket, fn) {
 function sahneKur() {
   const svg = $("#sahneSvg");
   svg.innerHTML = "";
-  el("rect", { class: "rack", x: 20, y: 20, width: 1360, height: 420, rx: 10 }, svg);
+  R.rack = el("rect", { class: "rack", x: 20, y: 20, width: 1360, height: 420, rx: 10 }, svg);
   R.ust = el("g", {}, svg);
   modAli(); modEald(); modCar(); modVvca(); modArs(); modMps();
-  tezgah(svg);
+  tezgah(el("g", {}, svg));
+  sahneYerlesim();
+  DAR_EKRAN.addEventListener("change", sahneYerlesim);
+}
+
+/* ---------- yerleşim: geniş ekran (yan yana) / telefon (2 sütun, alt alta) ---------- */
+const DAR_EKRAN = matchMedia("(max-width: 760px)");
+function sahneYerlesim() {
+  const svg = $("#sahneSvg"), dar = DAR_EKRAN.matches;
+  const moduller = [...R.ust.querySelectorAll(":scope > g.modul")];
+  const gizle = (e, g) => e.setAttribute("display", g ? "none" : "inline");
+  if (!dar) {
+    svg.setAttribute("viewBox", "0 0 1400 820");
+    moduller.forEach((g) => g.removeAttribute("transform"));
+    R.motorG.removeAttribute("transform"); R.konvG.removeAttribute("transform");
+    Object.entries({ x: 20, y: 20, width: 1360, height: 420 }).forEach(([k, v]) => R.rack.setAttribute(k, v));
+    gizle(R.benchGenis, false); gizle(R.benchM, true); gizle(R.benchK, true);
+    return;
+  }
+  // 2 sütun × 3 satır modül; altında motor grubu (ölçekli) ve konvertör + güç akışı
+  const W = 470, satir = 395;
+  moduller.forEach((g, i) => {
+    const c = i % 2, r = Math.floor(i / 2);
+    g.setAttribute("transform", `translate(${20 + c * 230 - MX(i)} ${20 + r * satir - MY})`);
+  });
+  Object.entries({ x: 10, y: 10, width: W - 20, height: 3 * satir + 5 }).forEach(([k, v]) => R.rack.setAttribute(k, v));
+  const s = (W - 20) / 950, yM = 3 * satir + 30;
+  R.motorG.setAttribute("transform", `translate(${10 - 30 * s} ${yM - 470 * s}) scale(${s})`);
+  const yK = yM + 330 * s + 15;
+  R.konvG.setAttribute("transform", `translate(${(W - 385) / 2 - 980} ${yK - 505})`);
+  gizle(R.benchGenis, true); gizle(R.benchM, false); gizle(R.benchK, false);
+  svg.setAttribute("viewBox", `0 0 ${W} ${yK + 300 + 10}`);
 }
 
 function modAli() {
@@ -228,77 +259,81 @@ function modMps() {
 }
 
 /* ---------- tezgâh: rüzgâr, tahrik motoru, kaplin, jeneratör, konvertör ekranı, güç akışı ---------- */
-function tezgah(svg) {
-  el("rect", { class: "bench", x: 30, y: 470, width: 1340, height: 330, rx: 12 }, svg);
-  el("text", { class: "mod-title", x: 620, y: 500, "text-anchor": "middle" }, svg, "N-GMG1.25K3PH · Motor-jeneratör grubu");
+function tezgah(kok) {
+  // Masaüstünde tek tezgâh; telefonda motor kısmı ve konvertör kısmı ayrı çerçevelerle alt alta dizilir (sahneYerlesim)
+  R.benchGenis = el("rect", { class: "bench", x: 30, y: 470, width: 1340, height: 330, rx: 12 }, kok);
+  const mg = R.motorG = el("g", {}, kok), kg = R.konvG = el("g", {}, kok);
+  R.benchM = el("rect", { class: "bench", x: 30, y: 470, width: 950, height: 330, rx: 12, display: "none" }, mg);
+  R.benchK = el("rect", { class: "bench", x: 980, y: 505, width: 385, height: 300, rx: 12, display: "none" }, kg);
+  el("text", { class: "mod-title", x: 620, y: 500, "text-anchor": "middle" }, mg, "N-GMG1.25K3PH · Motor-jeneratör grubu");
   // rüzgâr okları ve türbin rotoru
-  R.ruzgar = el("g", { class: "ruzgar" }, svg);
+  R.ruzgar = el("g", { class: "ruzgar" }, mg);
   R.oklar = [];
   for (let i = 0; i < 9; i++) {
     const y = 530 + i * 28;
     R.oklar.push({ e: el("path", { class: "ruzgar-ok", d: "M0 0 h34 l-7 -5 M34 0 l-7 5" }, R.ruzgar), y, faz: (i * 0.37) % 1 });
   }
-  R.rotor = el("g", {}, svg);
+  R.rotor = el("g", {}, mg);
   for (let i = 0; i < 3; i++) el("path", { class: "kanat", d: "M0 -6 L-7 -62 Q0 -70 7 -62 L0 -6 Z", transform: `rotate(${i * 120})` }, R.rotor);
   el("circle", { class: "gobek", r: 9 }, R.rotor);
   R.rotor.setAttribute("transform", "translate(190 640)");
-  el("text", { class: "s-lbl", x: 140, y: 780, "text-anchor": "middle" }, svg, "Rüzgâr (simüle) ∝ hız");
+  el("text", { class: "s-lbl", x: 140, y: 780, "text-anchor": "middle" }, mg, "Rüzgâr (simüle) ∝ hız");
 
   // makine gövdeleri
   const govde = (x, w, ad, alt) => {
-    el("rect", { class: "govde", x, y: 568, width: w, height: 124, rx: 14 }, svg);
-    for (let i = 1; i < 9; i++) el("line", { class: "kanatcik", x1: x + i * w / 9, y1: 574, x2: x + i * w / 9, y2: 686 }, svg);
-    el("rect", { class: "klemens", x: x + w / 2 - 28, y: 548, width: 56, height: 22, rx: 3 }, svg);
-    el("text", { class: "s-lbl kalin", x: x + w / 2, y: 720, "text-anchor": "middle" }, svg, ad);
-    el("text", { class: "s-lbl", x: x + w / 2, y: 740, "text-anchor": "middle" }, svg, alt);
+    el("rect", { class: "govde", x, y: 568, width: w, height: 124, rx: 14 }, mg);
+    for (let i = 1; i < 9; i++) el("line", { class: "kanatcik", x1: x + i * w / 9, y1: 574, x2: x + i * w / 9, y2: 686 }, mg);
+    el("rect", { class: "klemens", x: x + w / 2 - 28, y: 548, width: 56, height: 22, rx: 3 }, mg);
+    el("text", { class: "s-lbl kalin", x: x + w / 2, y: 720, "text-anchor": "middle" }, mg, ad);
+    el("text", { class: "s-lbl", x: x + w / 2, y: 740, "text-anchor": "middle" }, mg, alt);
   };
   govde(290, 230, "Tahrik motoru 1,5 kW", "türbin simülatörü · 1410 rpm · 10,16 Nm");
   govde(700, 230, "İndüksiyon jeneratörü 1,1 kW", "sincap kafesli · p = 2 · ns = 1500 rpm");
   // mil ve kaplin (dönen bantlar)
-  el("rect", { class: "mil", x: 520, y: 618, width: 180, height: 24 }, svg);
-  const clip = el("clipPath", { id: "kaplinKes" }, svg);
+  el("rect", { class: "mil", x: 520, y: 618, width: 180, height: 24 }, mg);
+  const clip = el("clipPath", { id: "kaplinKes" }, mg);
   el("rect", { x: 585, y: 598, width: 50, height: 64, rx: 6 }, clip);
-  el("rect", { class: "kaplin", x: 585, y: 598, width: 50, height: 64, rx: 6 }, svg);
-  R.bantlar = el("g", {}, el("g", { "clip-path": "url(#kaplinKes)" }, svg));
+  el("rect", { class: "kaplin", x: 585, y: 598, width: 50, height: 64, rx: 6 }, mg);
+  R.bantlar = el("g", {}, el("g", { "clip-path": "url(#kaplinKes)" }, mg));
   for (let i = 0; i < 4; i++) el("rect", { class: "bant", x: 585, y: 598 + i * 32, width: 50, height: 9 }, R.bantlar);
-  el("text", { class: "s-lbl", x: 610, y: 690, "text-anchor": "middle" }, svg, "kaplin");
-  R.hizTxt = el("text", { class: "s-val", x: 610, y: 590, "text-anchor": "middle" }, svg, "");
+  el("text", { class: "s-lbl", x: 610, y: 690, "text-anchor": "middle" }, mg, "kaplin");
+  R.hizTxt = el("text", { class: "s-val", x: 610, y: 590, "text-anchor": "middle" }, mg, "");
 
   // konvertör ekranı (pleksi panel)
-  el("rect", { class: "pleksi", x: 990, y: 520, width: 360, height: 128, rx: 8 }, svg);
-  el("text", { class: "s-lbl", x: 1006, y: 540 }, svg, "Frekans konvertörü");
-  el("rect", { class: "yedi-seg-zemin", x: 1004, y: 550, width: 150, height: 56, rx: 4 }, svg);
-  R.konvTxt = el("text", { class: "yedi-seg", x: 1146, y: 593, "text-anchor": "end" }, svg, "");
+  el("rect", { class: "pleksi", x: 990, y: 520, width: 360, height: 128, rx: 8 }, kg);
+  el("text", { class: "s-lbl", x: 1006, y: 540 }, kg, "Frekans konvertörü");
+  el("rect", { class: "yedi-seg-zemin", x: 1004, y: 550, width: 150, height: 56, rx: 4 }, kg);
+  R.konvTxt = el("text", { class: "yedi-seg", x: 1146, y: 593, "text-anchor": "end" }, kg, "");
   // birim LED'leri gerçek tuş takımındaki gibi: Hz, A, kW; r/min = Hz ve A birlikte yanar
   R.konvLed = {};
   [["Hz", 556], ["r/min", 571], ["A", 586], ["m/min", 601], ["kW", 616]].forEach(([b, y]) => {
-    if (["Hz", "A", "kW"].includes(b)) R.konvLed[b] = el("rect", { class: "birim-led", x: 1160, y: y - 7, width: 8, height: 6, rx: 1 }, svg);
-    el("text", { class: "s-lbl kucuk", x: 1172, y }, svg, b);
+    if (["Hz", "A", "kW"].includes(b)) R.konvLed[b] = el("rect", { class: "birim-led", x: 1160, y: y - 7, width: 8, height: 6, rx: 1 }, kg);
+    el("text", { class: "s-lbl kucuk", x: 1172, y }, kg, b);
   });
-  dugme(svg, 1216, 548, 62, 28, "PRG/RESET", "gri kucuk", "Konvertör PRG/RESET (alarmı sıfırla)", () => EYLEM.prgReset());
-  dugme(svg, 1216, 582, 62, 28, "FUNC/DATA", "gri kucuk", "Konvertör FUNC/DATA (sonraki parametre)", () => konvTus("FUNC"));
-  dugme(svg, 1284, 548, 56, 28, "RUN", "yesil kucuk", "Konvertör RUN", () => konvTus("RUN"));
-  dugme(svg, 1284, 582, 56, 28, "STOP", "kirmizi kucuk", "Konvertör STOP", () => konvTus("STOP"));
-  R.konvRun = led(svg, 1296, 622, null, "g");
-  el("text", { class: "s-lbl kucuk", x: 1306, y: 626 }, svg, "RUN");
-  R.konvAlarm = led(svg, 1232, 622, null, "r");
-  el("text", { class: "s-lbl kucuk", x: 1242, y: 626 }, svg, "ALARM");
-  R.konvBirim = el("text", { class: "s-lbl", x: 1004, y: 626 }, svg, "");
+  dugme(kg, 1216, 548, 62, 28, "PRG/RESET", "gri kucuk", "Konvertör PRG/RESET (alarmı sıfırla)", () => EYLEM.prgReset());
+  dugme(kg, 1216, 582, 62, 28, "FUNC/DATA", "gri kucuk", "Konvertör FUNC/DATA (sonraki parametre)", () => konvTus("FUNC"));
+  dugme(kg, 1284, 548, 56, 28, "RUN", "yesil kucuk", "Konvertör RUN", () => konvTus("RUN"));
+  dugme(kg, 1284, 582, 56, 28, "STOP", "kirmizi kucuk", "Konvertör STOP", () => konvTus("STOP"));
+  R.konvRun = led(kg, 1296, 622, null, "g");
+  el("text", { class: "s-lbl kucuk", x: 1306, y: 626 }, kg, "RUN");
+  R.konvAlarm = led(kg, 1232, 622, null, "r");
+  el("text", { class: "s-lbl kucuk", x: 1242, y: 626 }, kg, "ALARM");
+  R.konvBirim = el("text", { class: "s-lbl", x: 1004, y: 626 }, kg, "");
 
   // güç akışı şeması
   const gy = 712;
-  el("text", { class: "s-lbl kalin", x: 1000, y: gy - 30 }, svg, "Güç akışı");
-  el("text", { class: "s-lbl kalin", x: 1010, y: gy + 5, "text-anchor": "middle" }, svg, "Jen.");
-  el("text", { class: "s-lbl kalin", x: 1330, y: gy + 5, "text-anchor": "middle" }, svg, "Şebeke");
-  el("text", { class: "s-lbl kalin", x: 1170, y: gy + 78, "text-anchor": "middle" }, svg, "Kondansatör");
-  R.akP = el("line", { class: "akis p", x1: 1040, y1: gy - 10, x2: 1295, y2: gy - 10 }, svg);
-  R.akQ = el("line", { class: "akis q", x1: 1040, y1: gy + 10, x2: 1295, y2: gy + 10 }, svg);
-  R.akC = el("line", { class: "akis c", x1: 1170, y1: gy + 60, x2: 1170, y2: gy + 18 }, svg);
-  R.akPt = el("text", { class: "s-val p", x: 1170, y: gy - 20, "text-anchor": "middle" }, svg, "");
-  R.akQt = el("text", { class: "s-val q", x: 1182, y: gy + 38, "text-anchor": "start" }, svg, "");
-  R.akCt = el("text", { class: "s-val c", x: 1110, y: gy + 50, "text-anchor": "middle" }, svg, "");
+  el("text", { class: "s-lbl kalin", x: 1000, y: gy - 30 }, kg, "Güç akışı");
+  el("text", { class: "s-lbl kalin", x: 1010, y: gy + 5, "text-anchor": "middle" }, kg, "Jen.");
+  el("text", { class: "s-lbl kalin", x: 1330, y: gy + 5, "text-anchor": "middle" }, kg, "Şebeke");
+  el("text", { class: "s-lbl kalin", x: 1170, y: gy + 78, "text-anchor": "middle" }, kg, "Kondansatör");
+  R.akP = el("line", { class: "akis p", x1: 1040, y1: gy - 10, x2: 1295, y2: gy - 10 }, kg);
+  R.akQ = el("line", { class: "akis q", x1: 1040, y1: gy + 10, x2: 1295, y2: gy + 10 }, kg);
+  R.akC = el("line", { class: "akis c", x1: 1170, y1: gy + 60, x2: 1170, y2: gy + 18 }, kg);
+  R.akPt = el("text", { class: "s-val p", x: 1170, y: gy - 20, "text-anchor": "middle" }, kg, "");
+  R.akQt = el("text", { class: "s-val q", x: 1182, y: gy + 38, "text-anchor": "start" }, kg, "");
+  R.akCt = el("text", { class: "s-val c", x: 1110, y: gy + 50, "text-anchor": "middle" }, kg, "");
   // ok başları
-  const defs = el("defs", {}, svg);
+  const defs = el("defs", {}, kg);
   [["okP", "p"], ["okQ", "q"], ["okC", "c"]].forEach(([id, s]) => {
     const mk = el("marker", { id, viewBox: "0 0 10 10", refX: 6, refY: 5, markerWidth: 4, markerHeight: 4, orient: "auto-start-reverse" }, defs);
     el("path", { class: "ok-bas " + s, d: "M0 0 L10 5 L0 10 Z" }, mk);
