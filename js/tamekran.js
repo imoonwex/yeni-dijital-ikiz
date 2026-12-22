@@ -12,6 +12,8 @@ function tamGorunum(ac) {
   const b = $("#btnTam");
   b.setAttribute("aria-pressed", String(ac));
   b.setAttribute("aria-label", ac ? "Tam ekrandan çık" : "Tam ekran");
+  b.title = ac ? "Tam ekrandan çık" : "Tam ekran";
+  b.textContent = ac ? "✕" : "⛶";
   requestAnimationFrame(() => {
     if (ac) $(".sahne-sutun").scrollIntoView({ block: "start" });
     // rehber halkası ekran koordinatıyla çizildiği için yerleşim değişince yeniden hesaplansın

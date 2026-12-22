@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap">
-<link rel="stylesheet" href="css/stil.css?v=19">
+<link rel="stylesheet" href="css/stil.css?v=20">
 </head>
 <body>
 <header class="band">
@@ -32,7 +32,6 @@
     </div>
     <div class="hdr-actions">
       <button id="btnHelp" type="button">❓ Nasıl kullanılır?</button>
-      <button id="btnTam" type="button" aria-pressed="false" title="Deney rafını tam ekranda göster" aria-label="Tam ekran">⛶<span class="dar-gizle"> Tam ekran</span></button>
       <button id="btnLive" type="button" aria-pressed="false" title="Simülasyonu duraklat / sürdür (zaman durur, ayarlar korunur)"><span class="live-dot on" id="liveDot" aria-hidden="true"></span> <span id="liveTxt">⏸ Duraklat</span></button>
     </div>
   </div>
@@ -48,7 +47,8 @@
       <span class="rehber-tus"><button type="button" class="btn" id="rehberGoster">Göster</button><button type="button" class="btn" id="rehberKapat">Rehberi kapat</button></span>
     </div>
     <div class="stage" id="sahne">
-      <svg id="sahneSvg" viewBox="0 0 1400 820" role="group" aria-label="AEL-WPPI deney rafı: butonlara tıklayın ya da Tab ile gezip Enter ile basın"></svg>
+      <button id="btnTam" class="tam-dugme" type="button" aria-pressed="false" title="Tam ekran" aria-label="Tam ekran">⛶</button>
+      <svg id="sahneSvg" viewBox="0 -40 1400 860" role="group" aria-label="AEL-WPPI deney rafı: butonlara tıklayın ya da Tab ile gezip Enter ile basın"></svg>
     </div>
     </div>
 
@@ -501,20 +501,20 @@
 </dialog>
 
 <!-- Sıra önemli: yardımcılar → gömülü yedek → veri okuyucu → model → sekmeler → en son ana döngü -->
-<script src="js/yardimci.js?v=19"></script>
-<script src="js/gomulu_veri.js?v=19"></script>
-<script src="js/veri.js?v=19"></script>
-<script src="js/model.js?v=19"></script>
-<script src="js/durum.js?v=19"></script>
-<script src="js/sahne.js?v=19"></script>
-<script src="js/ekranlar.js?v=19"></script>
-<script src="js/sekmeler.js?v=19"></script>
-<script src="js/kayitlar.js?v=19"></script>
-<script src="js/grafikler.js?v=19"></script>
-<script src="js/verim.js?v=19"></script>
-<script src="js/rehber.js?v=19"></script>
-<script src="js/olcumpanel.js?v=19"></script>
-<script src="js/tamekran.js?v=19"></script>
-<script src="js/ana.js?v=19"></script>
+<script src="js/yardimci.js?v=20"></script>
+<script src="js/gomulu_veri.js?v=20"></script>
+<script src="js/veri.js?v=20"></script>
+<script src="js/model.js?v=20"></script>
+<script src="js/durum.js?v=20"></script>
+<script src="js/sahne.js?v=20"></script>
+<script src="js/ekranlar.js?v=20"></script>
+<script src="js/sekmeler.js?v=20"></script>
+<script src="js/kayitlar.js?v=20"></script>
+<script src="js/grafikler.js?v=20"></script>
+<script src="js/verim.js?v=20"></script>
+<script src="js/rehber.js?v=20"></script>
+<script src="js/olcumpanel.js?v=20"></script>
+<script src="js/tamekran.js?v=20"></script>
+<script src="js/ana.js?v=20"></script>
 </body>
 </html>
