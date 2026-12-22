@@ -408,18 +408,12 @@ dialog#yardim::backdrop { background: rgba(5, 12, 20, .55); }
 
 /* ---------- Tam ekran (js/tamekran.js) ---------- */
 .tam-cik { display: none; }
-.sahne-sutun.tam { position: fixed; inset: 0; z-index: 30; background: var(--bg); padding: 8px; overflow: auto;
-  display: flex; flex-direction: column; gap: 8px; }
-.sahne-sutun.tam .stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
-.sahne-sutun.tam .stage svg { width: 100%; height: 100%; }
-.sahne-sutun.tam .tam-cik { display: block; position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+body.tam-acik .tam-cik { display: block; position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 35; padding: 10px 16px; border-radius: 999px; font-weight: 700; background: var(--surface); color: var(--fg);
   border: 2px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
-body.tam-acik { overflow: hidden; }
-/* telefonda raf dikey uzun: genişliğe sığdır, aşağı kaydırılsın */
-@media (max-width: 760px) {
-  .sahne-sutun.tam .stage { flex: none; display: block; }
-  .sahne-sutun.tam .stage svg { height: auto; }
-  .sahne-sutun.tam { padding-bottom: 80px; }
+/* geniş ekranda raf tüm genişliği alır ve ekran yüksekliğine sığar; konsol panelleri altına iner */
+body.tam-acik .lab { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) {
+  body.tam-acik .stage svg { height: calc(100vh - 24px); width: 100%; }
 }
 @media (max-width: 760px) { .dar-gizle { display: none; } }

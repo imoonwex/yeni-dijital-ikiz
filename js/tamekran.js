@@ -1,35 +1,29 @@
-/* Tam ekran: deney rafını (rehber şeridiyle birlikte) ekranın tamamına yayar.
-   Tarayıcı destekliyorsa gerçek tam ekran (Fullscreen API) kullanılır; desteklemiyorsa
-   (ör. iPhone Safari) sahne sayfanın üstüne sabitlenerek pencereyi kaplar.
-   Tam ekranda yalnız sahne görüneceği için Ölçümler düğmesi/penceresi ve bildirimler
-   sahnenin içine taşınır, çıkınca yerlerine döner. */
+/* Tam ekran: tarayıcının adres çubuğu/sekmeleri gizlenir, deney rafı ekran yüksekliğine
+   büyütülür ve en üste kaydırılır. Tam ekrana sayfanın tamamı alınır; böylece aşağı
+   kaydırarak özet şeridine, konsol panellerine ve sekmelere yine ulaşılır.
+   Tarayıcı tam ekranı desteklemiyorsa (ör. iPhone Safari) yalnızca raf büyütülür. */
 const TAM = { acik: false };
-const tamKutu = () => $(".sahne-sutun");
 const tamGercek = () => document.fullscreenElement || document.webkitFullscreenElement;
-
-function tamTasi(icine) {
-  const hedef = icine ? tamKutu() : document.body;
-  ["#toast", "#btnOlcum", "#olcumPanel"].forEach((s) => { const e = $(s); if (e) hedef.appendChild(e); });
-}
 
 function tamGorunum(ac) {
   TAM.acik = ac;
-  tamKutu().classList.toggle("tam", ac);
   document.body.classList.toggle("tam-acik", ac);
-  tamTasi(ac);
   const b = $("#btnTam");
   b.setAttribute("aria-pressed", String(ac));
   b.setAttribute("aria-label", ac ? "Tam ekrandan çık" : "Tam ekran");
-  // rehber halkası ekran koordinatıyla çizildiği için yerleşim değişince yeniden hesaplansın
-  if (typeof updateUi === "function") requestAnimationFrame(() => updateUi());
+  requestAnimationFrame(() => {
+    if (ac) $(".sahne-sutun").scrollIntoView({ block: "start" });
+    // rehber halkası ekran koordinatıyla çizildiği için yerleşim değişince yeniden hesaplansın
+    if (typeof updateUi === "function") updateUi();
+  });
 }
 
 async function tamEkran(ac = !TAM.acik) {
-  const k = tamKutu();
+  const k = document.documentElement;
   if (ac) {
-    tamGorunum(true);
     const iste = k.requestFullscreen || k.webkitRequestFullscreen;
-    if (iste) { try { await iste.call(k); } catch (e) { /* izin verilmezse sabitlenmiş görünüm kalır */ } }
+    if (iste) { try { await iste.call(k); } catch (e) { /* izin verilmezse yalnız raf büyür */ } }
+    tamGorunum(true);
     toast("Tam ekrandan çıkmak için sol alttaki düğmeye basın" + (matchMedia("(hover: hover)").matches ? " ya da Esc tuşuna." : "."));
   } else {
     if (tamGercek()) { const cik = document.exitFullscreen || document.webkitExitFullscreen; try { await cik.call(document); } catch (e) {} }
@@ -40,7 +34,7 @@ async function tamEkran(ac = !TAM.acik) {
 function tamEkranKur() {
   $("#btnTam").addEventListener("click", () => tamEkran());
   $("#btnTamCik").addEventListener("click", () => tamEkran(false));
-  // Esc ile ya da tarayıcının kendi düğmesiyle gerçek tam ekrandan çıkılınca görünümü de kapat
+  // Esc ile ya da tarayıcının kendi düğmesiyle tam ekrandan çıkılınca görünümü de kapat
   const degisti = () => { if (!tamGercek() && TAM.acik) tamGorunum(false); };
   document.addEventListener("fullscreenchange", degisti);
   document.addEventListener("webkitfullscreenchange", degisti);
