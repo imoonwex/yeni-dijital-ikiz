@@ -1,6 +1,7 @@
 /* Tam ekran: tarayıcının adres çubuğu/sekmeleri gizlenir, deney rafı ekran yüksekliğine
-   büyütülür ve en üste kaydırılır. Tam ekrana sayfanın tamamı alınır; böylece aşağı
-   kaydırarak özet şeridine, konsol panellerine ve sekmelere yine ulaşılır.
+   büyütülür ve en üste kaydırılır. Tam ekrana <body> alınır ve kaydırma body'nin kendisine
+   verilir (stil.css: body:fullscreen). <html> tam ekrana alınınca bazı tarayıcılar sayfa
+   kaydırmasını kilitliyor; bu yüzden kök eleman kullanılmıyor.
    Tarayıcı tam ekranı desteklemiyorsa (ör. iPhone Safari) yalnızca raf büyütülür. */
 const TAM = { acik: false };
 const tamGercek = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -19,7 +20,7 @@ function tamGorunum(ac) {
 }
 
 async function tamEkran(ac = !TAM.acik) {
-  const k = document.documentElement;
+  const k = document.body;
   if (ac) {
     const iste = k.requestFullscreen || k.webkitRequestFullscreen;
     if (iste) { try { await iste.call(k); } catch (e) { /* izin verilmezse yalnız raf büyür */ } }

@@ -411,6 +411,10 @@ dialog#yardim::backdrop { background: rgba(5, 12, 20, .55); }
 body.tam-acik .tam-cik { display: block; position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 35; padding: 10px 16px; border-radius: 999px; font-weight: 700; background: var(--surface); color: var(--fg);
   border: 2px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.25); cursor: pointer; }
+/* tam ekrandaki body kendi içinde kaydırılır (ayrı kurallar: tanınmayan seçici tüm kuralı geçersiz kılar) */
+body:fullscreen { overflow-y: auto !important; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--bg); }
+body:-webkit-full-screen { overflow-y: auto !important; overflow-x: hidden; -webkit-overflow-scrolling: touch; background: var(--bg); }
+body:fullscreen::backdrop { background: var(--bg); }
 /* geniş ekranda raf tüm genişliği alır ve ekran yüksekliğine sığar; konsol panelleri altına iner */
 body.tam-acik .lab { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 761px) {
