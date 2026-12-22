@@ -9,11 +9,9 @@ const tamGercek = () => document.fullscreenElement || document.webkitFullscreenE
 function tamGorunum(ac) {
   TAM.acik = ac;
   document.body.classList.toggle("tam-acik", ac);
-  const b = $("#btnTam");
-  b.setAttribute("aria-pressed", String(ac));
-  b.setAttribute("aria-label", ac ? "Tam ekrandan çık" : "Tam ekran");
-  b.title = ac ? "Tam ekrandan çık" : "Tam ekran";
-  b.textContent = ac ? "✕" : "⛶";
+  // tam ekrandayken üst bardaki simge gizlenir; çıkış yalnız "Tam ekrandan çık" düğmesiyle (ya da Esc)
+  if (!ac && document.activeElement === $("#btnTamCik")) $("#btnTam").focus({ preventScroll: true });
+  else if (ac) $("#btnTamCik").focus({ preventScroll: true });
   requestAnimationFrame(() => {
     if (ac) $(".sahne-sutun").scrollIntoView({ block: "start" });
     // rehber halkası ekran koordinatıyla çizildiği için yerleşim değişince yeniden hesaplansın
@@ -35,7 +33,7 @@ async function tamEkran(ac = !TAM.acik) {
 }
 
 function tamEkranKur() {
-  $("#btnTam").addEventListener("click", () => tamEkran());
+  $("#btnTam").addEventListener("click", () => tamEkran(true));
   $("#btnTamCik").addEventListener("click", () => tamEkran(false));
   // Esc ile ya da tarayıcının kendi düğmesiyle tam ekrandan çıkılınca görünümü de kapat
   const degisti = () => { if (!tamGercek() && TAM.acik) tamGorunum(false); };

@@ -78,8 +78,7 @@ function sahneYerlesim() {
   const moduller = [...R.ust.querySelectorAll(":scope > g.modul")];
   const gizle = (e, g) => e.setAttribute("display", g ? "none" : "inline");
   if (!dar) {
-    // üstteki boşluk (y < 0) sol üstteki tam ekran düğmesi için
-    svg.setAttribute("viewBox", "0 -40 1400 860");
+    svg.setAttribute("viewBox", "0 0 1400 820");
     moduller.forEach((g) => g.removeAttribute("transform"));
     R.motorG.removeAttribute("transform"); R.konvG.removeAttribute("transform");
     Object.entries({ x: 20, y: 20, width: 1360, height: 420 }).forEach(([k, v]) => R.rack.setAttribute(k, v));
@@ -98,7 +97,7 @@ function sahneYerlesim() {
   const yK = yM + 330 * s + 15;
   R.konvG.setAttribute("transform", `translate(${(W - 385) / 2 - 980} ${yK - 505})`);
   gizle(R.benchGenis, true); gizle(R.benchM, false); gizle(R.benchK, false);
-  svg.setAttribute("viewBox", `0 -44 ${W} ${yK + 300 + 10 + 44}`);
+  svg.setAttribute("viewBox", `0 0 ${W} ${yK + 300 + 10}`);
 }
 
 function modAli() {
