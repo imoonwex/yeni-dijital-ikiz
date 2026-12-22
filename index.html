@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap">
-<link rel="stylesheet" href="css/stil.css?v=16">
+<link rel="stylesheet" href="css/stil.css?v=17">
 </head>
 <body>
 <header class="band">
@@ -32,6 +32,7 @@
     </div>
     <div class="hdr-actions">
       <button id="btnHelp" type="button">❓ Nasıl kullanılır?</button>
+      <button id="btnTam" type="button" aria-pressed="false" title="Deney rafını tam ekranda göster" aria-label="Tam ekran">⛶<span class="dar-gizle"> Tam ekran</span></button>
       <button id="btnLive" type="button" aria-pressed="false" title="Simülasyonu duraklat / sürdür (zaman durur, ayarlar korunur)"><span class="live-dot on" id="liveDot" aria-hidden="true"></span> <span id="liveTxt">⏸ Duraklat</span></button>
     </div>
   </div>
@@ -41,6 +42,7 @@
   <section class="lab">
     <!-- Deney rafı: üstte panel modülleri, altta motor-jeneratör grubu (js/sahne.js kurar) -->
     <div class="sahne-sutun">
+    <button type="button" id="btnTamCik" class="tam-cik">✕ Tam ekrandan çık</button>
     <div class="rehber-serit" id="rehberSerit" role="status" aria-live="polite" hidden>
       <span class="rehber-et">Rehber</span> <span id="rehberMetin"></span>
       <span class="rehber-tus"><button type="button" class="btn" id="rehberGoster">Göster</button><button type="button" class="btn" id="rehberKapat">Rehberi kapat</button></span>
@@ -499,19 +501,20 @@
 </dialog>
 
 <!-- Sıra önemli: yardımcılar → gömülü yedek → veri okuyucu → model → sekmeler → en son ana döngü -->
-<script src="js/yardimci.js?v=16"></script>
-<script src="js/gomulu_veri.js?v=16"></script>
-<script src="js/veri.js?v=16"></script>
-<script src="js/model.js?v=16"></script>
-<script src="js/durum.js?v=16"></script>
-<script src="js/sahne.js?v=16"></script>
-<script src="js/ekranlar.js?v=16"></script>
-<script src="js/sekmeler.js?v=16"></script>
-<script src="js/kayitlar.js?v=16"></script>
-<script src="js/grafikler.js?v=16"></script>
-<script src="js/verim.js?v=16"></script>
-<script src="js/rehber.js?v=16"></script>
-<script src="js/olcumpanel.js?v=16"></script>
-<script src="js/ana.js?v=16"></script>
+<script src="js/yardimci.js?v=17"></script>
+<script src="js/gomulu_veri.js?v=17"></script>
+<script src="js/veri.js?v=17"></script>
+<script src="js/model.js?v=17"></script>
+<script src="js/durum.js?v=17"></script>
+<script src="js/sahne.js?v=17"></script>
+<script src="js/ekranlar.js?v=17"></script>
+<script src="js/sekmeler.js?v=17"></script>
+<script src="js/kayitlar.js?v=17"></script>
+<script src="js/grafikler.js?v=17"></script>
+<script src="js/verim.js?v=17"></script>
+<script src="js/rehber.js?v=17"></script>
+<script src="js/olcumpanel.js?v=17"></script>
+<script src="js/tamekran.js?v=17"></script>
+<script src="js/ana.js?v=17"></script>
 </body>
 </html>

@@ -106,7 +106,7 @@ $("#btnEn").addEventListener("click", () => { S.en.run = !S.en.run; updateUi(); 
 $("#btnEnReset").addEventListener("click", () => { S.en = { run: false, t: 0, Wh: 0, VArh: 0 }; updateUi(); });
 $("#btnLive").addEventListener("click", () => { S.paused = !S.paused; updateUi(); toast(S.paused ? "Simülasyon duraklatıldı" : "Simülasyon sürüyor"); });
 rehberKur();
-olcumPanelKur();
+olcumPanelKur(); tamEkranKur();
 
 /* ---------- döngü ---------- */
 let last = performance.now(), uiAcc = 0;
