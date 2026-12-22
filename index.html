@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Share+Tech+Mono&display=swap">
-<link rel="stylesheet" href="css/stil.css?v=7">
+<link rel="stylesheet" href="css/stil.css?v=8">
 </head>
 <body>
 <header class="band">
@@ -364,6 +364,9 @@
               İkizde Voltages, Currents, Powers, Min/Max, Energy, Phasor, Waveform, Basic Settings ve Device Info grupları var;
               Demands, TOU, Harmonics, Spectrum, Digital I/O, Diagnostic ve Alarms yok. Model ideal sinüs ve dengeli üç faz kabul ettiği için THD ve dengesizlik 0 gösterilir.
               Temel ayarlar cihazın varsayılanlarıdır (4LN3, PT 1); CT primeri 10 A (CT 10/5), nominal frekans 50 Hz. Min/Max grubunda ENTER kayıtları sıfırlar (ikize özgü kısayol).</li>
+            <li><b>İkize özgü kolaylıklar:</b> N-EALD'nin altındaki üç faz akım şeridi, "📟 Ölçümler" penceresi ve hızı rpm olarak yazma kutusu gerçek sette yoktur;
+              ölçümleri sürekli göz önünde tutmak için eklendi. Gerçek sette hız yalnız potansiyometreyle ayarlanır.
+              Model dengeli üç faz kabul ettiği için L1, L2 ve L3 akımları eşit görünür; gerçek ölçümde fazlar arasında küçük farklar olabilir.</li>
             <li><b>Konvertör ekranı</b> kılavuzun Şekil 59–64'teki fotoğraflarına göre: FUNC/DATA ile hız (r/min: Hz ve A LED'leri birlikte) → akım → kW → tork % → gerilim (…U) → yük faktörü (…L).
               Tahrik motoru kayıpları etiket verimlerinden (%50/%75/%100 yükte %78,1/%80/%79) "sabit + yük²" biçiminde hesaplanır;
               mıknatıslanma akımı (≈ 3,2 A) ve 216 V üst gerilim fotoğraftaki noktadan alınır; yük faktörü = giriş gücü / 2 kW.
@@ -405,6 +408,51 @@
 
 <footer class="wrap">Veriler: EDIBON AEL-WPPI Practical Exercises Manual (Ocak 2021) — Edibon mühendislerinin test ölçümleri. Eğitim amaçlı simülasyondur.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button type="button" id="btnOlcum" class="olcum-fab" aria-expanded="false" aria-controls="olcumPanel" title="Anlık ölçümleri küçük pencerede göster">📟 Ölçümler</button>
+<section id="olcumPanel" class="olcum-panel" aria-label="Anlık ölçümler" hidden>
+  <div class="op-baslik" id="opBaslik" title="Sürükleyerek taşıyın · çift tıklayınca köşeye döner">
+    <b>Anlık ölçümler</b> <span class="mode-tag" id="opMod">Duruyor</span>
+    <button type="button" class="op-kapat" id="opKapat" aria-label="Ölçüm penceresini kapat">✕</button>
+  </div>
+  <div class="op-govde">
+    <div class="op-grup">
+      <h3>Hız</h3>
+      <div class="op-buyuk"><span id="opN">0</span> <small>rpm</small> <span class="op-ek">s = <span id="opS">—</span> %</span></div>
+      <form class="hiz-giris" id="opHizForm" autocomplete="off">
+        <input type="text" id="opHiz" inputmode="numeric" aria-label="Hedef hız (rpm)"/><span>rpm</span><button type="submit">Ayarla</button>
+        <span class="hizli"><button type="button" data-rpm="1500" title="Senkron hız (bağlama)">1500</button><button type="button" data-rpm="1542" title="P ≈ 400 W (kompanzasyon deneyi)">1542</button><button type="button" data-rpm="1578" title="Nominal akım (verim deneyi)">1578</button></span>
+      </form>
+      <div class="op-not" id="opRef"></div>
+    </div>
+    <div class="op-grup">
+      <h3>Gerilim · frekans <small>(N-EALD)</small></h3>
+      <dl class="op-dl3"><div><dt>V L-L</dt><dd><span id="opVll">—</span> V</dd></div><div><dt>V L-N</dt><dd><span id="opVln">—</span> V</dd></div><div><dt>f</dt><dd><span id="opF">—</span> Hz</dd></div></dl>
+    </div>
+    <div class="op-grup">
+      <h3>Akım <small>(N-EALD, üç faz)</small></h3>
+      <div class="op-faz">
+        <div><span class="op-fazad">L1</span><b id="opI1">—</b><i class="op-bar"><i id="opIb1"></i></i></div>
+        <div><span class="op-fazad">L2</span><b id="opI2">—</b><i class="op-bar"><i id="opIb2"></i></i></div>
+        <div><span class="op-fazad">L3</span><b id="opI3">—</b><i class="op-bar"><i id="opIb3"></i></i></div>
+      </div>
+      <div class="op-not"><span>A</span> · <span id="opIayar"></span></div>
+    </div>
+    <div class="op-grup">
+      <h3>Güç <small>(N-EALD)</small></h3>
+      <dl class="op-dl2"><div><dt>P</dt><dd><span id="opP">—</span> W</dd></div><div><dt>Q</dt><dd><span id="opQ">—</span> VAr</dd></div>
+        <div><dt>S</dt><dd><span id="opSS">—</span> VA</dd></div><div><dt>cos φ</dt><dd><span id="opPf">—</span></dd></div></dl>
+    </div>
+    <div class="op-grup">
+      <h3>Kondansatör · mekanik</h3>
+      <dl class="op-dl2"><div><dt>Kademe</dt><dd id="opBank">0 / 3</dd></div><div><dt>Qc</dt><dd><span id="opQc">0</span> VAr</dd></div>
+        <div><dt>Tork</dt><dd><span id="opT">0</span> Nm (%<span id="opTy">0</span>)</dd></div><div><dt>P mil</dt><dd><span id="opPm">0</span> W</dd></div></dl>
+    </div>
+    <div class="op-grup">
+      <h3>Şebeke</h3>
+      <dl class="op-dl2"><div><dt>P (verilen +)</dt><dd><span id="opPg">—</span> W</dd></div><div><dt>Q (çekilen +)</dt><dd><span id="opQg">—</span> VAr</dd></div></dl>
+    </div>
+  </div>
+</section>
 <dialog id="yardim" aria-labelledby="yardimBaslik">
   <div class="yardim-ic">
     <div class="yardim-ust">
@@ -422,6 +470,7 @@
       <li><b>Konsol (sağda):</b> zaman hızı (1×/10×/60×), enerji ölçümü, "Noktayı kaydet", şebeke gerilimi (380/400 V), uyarılar ve sıradaki adım.</li>
       <li><b>Anlık özet şeridi:</b> hız ve kayma, mekanik güç, jeneratör P/Q/S, akım ve cos φ, kondansatör, şebeke.</li>
       <li><b>Sekmeler:</b> Konu anlatımı, Grafikler, Ölçüm tablosu, Verim, Model notları.</li>
+      <li><b>📟 Ölçümler</b> (sağ alt köşe): hız, gerilim, frekans, üç faz akım, güç, kondansatör ve tork değerlerini küçük bir pencerede gösterir; hedef hızı buraya rpm olarak yazabilirsiniz. Pencere başlığından sürüklenir.</li>
       <li><b>⏸ Duraklat</b> (üst bar) zamanı durdurur; nokta yeşil: çalışıyor, sarı: duraklatıldı, kırmızı: alarm.</li>
     </ul>
 
@@ -439,6 +488,7 @@
 
     <h3>Potansiyometre ve kısayollar</h3>
     <ul>
+      <li><b>Hızı doğrudan yazın:</b> N-VVCA2K modülündeki ya da Ölçümler penceresindeki kutuya rpm değerini yazıp Enter'a basın (ör. 1500). 1500 / 1542 / 1578 düğmeleri deneylerin hızlarıdır.</li>
       <li>Potansiyometreyi fareyle sürükleyin ya da üzerinde tekerleği çevirin (±1 rpm, Shift ile ±10). Altındaki −10 / −1 / +1 / +10 düğmeleri de hızı değiştirir.</li>
       <li>Potansiyometre klavyeyle seçiliyken ok tuşları hızı değiştirir.</li>
       <li>N-EALD analizöründe TAB grup, ▲/▼ ekran değiştirir; ESC/MENU ana menüyü açar. Konvertörde FUNC/DATA ile hız → akım → güç → tork → gerilim → yük faktörü arasında geçilir.</li>
@@ -450,18 +500,19 @@
 </dialog>
 
 <!-- Sıra önemli: yardımcılar → gömülü yedek → veri okuyucu → model → sekmeler → en son ana döngü -->
-<script src="js/yardimci.js?v=7"></script>
-<script src="js/gomulu_veri.js?v=7"></script>
-<script src="js/veri.js?v=7"></script>
-<script src="js/model.js?v=7"></script>
-<script src="js/durum.js?v=7"></script>
-<script src="js/sahne.js?v=7"></script>
-<script src="js/ekranlar.js?v=7"></script>
-<script src="js/sekmeler.js?v=7"></script>
-<script src="js/kayitlar.js?v=7"></script>
-<script src="js/grafikler.js?v=7"></script>
-<script src="js/verim.js?v=7"></script>
-<script src="js/rehber.js?v=7"></script>
-<script src="js/ana.js?v=7"></script>
+<script src="js/yardimci.js?v=8"></script>
+<script src="js/gomulu_veri.js?v=8"></script>
+<script src="js/veri.js?v=8"></script>
+<script src="js/model.js?v=8"></script>
+<script src="js/durum.js?v=8"></script>
+<script src="js/sahne.js?v=8"></script>
+<script src="js/ekranlar.js?v=8"></script>
+<script src="js/sekmeler.js?v=8"></script>
+<script src="js/kayitlar.js?v=8"></script>
+<script src="js/grafikler.js?v=8"></script>
+<script src="js/verim.js?v=8"></script>
+<script src="js/rehber.js?v=8"></script>
+<script src="js/olcumpanel.js?v=8"></script>
+<script src="js/ana.js?v=8"></script>
 </body>
 </html>

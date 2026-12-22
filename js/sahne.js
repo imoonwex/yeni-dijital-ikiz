@@ -113,7 +113,13 @@ function modEald() {
   [["ESC", "ESC/MENU"], ["▼", "Aşağı (önceki ekran)"], ["▲", "Yukarı (sonraki ekran)"], ["⇥", "TAB (sonraki grup)"], ["↵", "ENTER"]].forEach(([t, e], j) => {
     dugme(m.g, x + 14 + j * 37, MY + 272, 33, 28, t, "gri kucuk", "N-EALD " + e, () => ealdTus(t));
   });
-  el("text", { class: "s-lbl", x: x + MW / 2, y: MY + 326, "text-anchor": "middle" }, m.g, "TAB grup · ▲▼ ekran · ESC menü");
+  // üç faz akım şeridi (ikize özgü gösterge: analizör hangi sayfada olursa olsun akımlar görünür)
+  el("rect", { class: "lcd", x: x + 12, y: MY + 308, width: MW - 24, height: 34, rx: 4 }, m.g);
+  R.fazI = [0, 1, 2].map((k) => {
+    const cx = x + 12 + (MW - 24) * (k + 0.5) / 3;
+    el("text", { class: "lcd-txt mini", x: cx, y: MY + 320, "text-anchor": "middle" }, m.g, "I" + (k + 1) + " (A)");
+    return el("text", { class: "lcd-txt faz-i", x: cx, y: MY + 337, "text-anchor": "middle" }, m.g, "");
+  });
   el("text", { class: "s-lbl", x: x + MW / 2, y: MY + 360, "text-anchor": "middle" }, m.g, "CT 10/5 · 10 A sigorta");
 }
 
@@ -156,7 +162,6 @@ function modVvca() {
   }
   el("circle", { class: "pot", cx, cy, r }, p);
   R.potIbre = el("line", { class: "pot-ibre", x1: cx, y1: cy, x2: cx, y2: cy - r + 8 }, p);
-  el("text", { class: "s-lbl", x: cx, y: cy + r + 30, "text-anchor": "middle" }, m.g, "Rüzgâr (hız) ↻");
   tikla(p, "Hız potansiyometresi: sürükleyin, tekerlekle ±1 rpm (Shift ±10), ok tuşları", () => {});
   p.addEventListener("wheel", (e) => { e.preventDefault(); EYLEM.potRpm((e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 10 : 1)); sahneTepki(); }, { passive: false });
   p.addEventListener("keydown", (e) => {
@@ -173,11 +178,16 @@ function modVvca() {
   });
   ["pointerup", "pointercancel"].forEach((t) => p.addEventListener(t, () => { surukle = null; }));
   // ince ayar
-  dugme(m.g, x + 14, MY + 330, 40, 26, "−10", "gri kucuk", "Hız −10 rpm", () => EYLEM.potRpm(-10));
-  dugme(m.g, x + 58, MY + 330, 34, 26, "−1", "gri kucuk", "Hız −1 rpm", () => EYLEM.potRpm(-1));
-  dugme(m.g, x + 118, MY + 330, 34, 26, "+1", "gri kucuk", "Hız +1 rpm", () => EYLEM.potRpm(1));
-  dugme(m.g, x + 156, MY + 330, 40, 26, "+10", "gri kucuk", "Hız +10 rpm", () => EYLEM.potRpm(10));
-  R.refTxt = el("text", { class: "s-val", x: x + MW / 2, y: MY + 372, "text-anchor": "middle" }, m.g, "");
+  dugme(m.g, x + 14, MY + 314, 40, 24, "−10", "gri kucuk", "Hız −10 rpm", () => EYLEM.potRpm(-10));
+  dugme(m.g, x + 58, MY + 314, 34, 24, "−1", "gri kucuk", "Hız −1 rpm", () => EYLEM.potRpm(-1));
+  dugme(m.g, x + 118, MY + 314, 34, 24, "+1", "gri kucuk", "Hız +1 rpm", () => EYLEM.potRpm(1));
+  dugme(m.g, x + 156, MY + 314, 40, 24, "+10", "gri kucuk", "Hız +10 rpm", () => EYLEM.potRpm(10));
+  // doğrudan hız girişi (ikize özgü kolaylık): rpm yazıp Enter ya da Ayarla
+  const fo = el("foreignObject", { x: x + 8, y: MY + 343, width: MW - 16, height: 32 }, m.g);
+  fo.innerHTML = `<form xmlns="http://www.w3.org/1999/xhtml" class="hiz-giris sahne-hiz" autocomplete="off">
+    <input type="text" inputmode="numeric" aria-label="Hedef hız (rpm)" placeholder="rpm"/><span>rpm</span><button type="submit">Ayarla</button></form>`;
+  hizGirisBagla(fo.querySelector("form"));
+  R.hizKutu = fo.querySelector("input");
 }
 
 function modArs() {
@@ -330,7 +340,9 @@ function sahneGuncelle(o) {
   // N-VVCA2K
   R.startKol.setAttribute("transform", S.vvca.start ? `rotate(60 ${MX(3) + 50} ${MY + 120})` : `rotate(-60 ${MX(3) + 50} ${MY + 120})`);
   R.potIbre.setAttribute("transform", `rotate(${-135 + 270 * S.vvca.pot} ${MX(3) + 105} ${MY + 250})`);
-  R.refTxt.textContent = `ref ${fmt(nRef())} rpm · ${fmt(nRef() / 30, 1)} Hz`;
+  if (document.activeElement !== R.hizKutu) R.hizKutu.value = Math.round(nRef());
+  // üç faz akım şeridi: dengeli model, üç faz eşit
+  R.fazI.forEach((t) => { t.textContent = ekran && o.bagli ? fmt(o.I, 2) : "—"; });
   // N-ARS
   ledYak(R.arsLed[0], S.ars.km1 && bes && S.mod.ars);
   [1, 2, 3].forEach((k) => ledYak(R.arsLed[k], S.ars.cb >= k && S.ars.km1 && bes));

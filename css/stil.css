@@ -145,7 +145,7 @@ table.tbl caption { text-align: left; font: 600 1rem var(--font-display); paddin
 
 footer.wrap { padding-block: 10px 30px; color: var(--muted); font-size: .82rem; }
 
-.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: .9rem; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 40; max-width: calc(100vw - 32px); }
+.toast { position: fixed; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: .9rem; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 40; max-width: calc(100vw - 32px); }
 .toast.show { opacity: 1; }
 
 /* ---------- sahne (js/sahne.js) ---------- */
@@ -338,3 +338,55 @@ dialog#yardim::backdrop { background: rgba(5, 12, 20, .55); }
 }
 @media (prefers-reduced-motion: reduce) { .rehber-halka { animation: none; } }
 .tabpanel a, .yardim-ic a, .graf-aciklama a { color: var(--accent); }
+
+/* ---------- Doğrudan hız girişi (sahne ve ölçüm penceresi) ---------- */
+.hiz-giris { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 0; }
+.hiz-giris input { width: 74px; font: 600 1rem var(--font-data); padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); text-align: right; }
+.hiz-giris > span { font-size: .85rem; color: var(--muted); }
+.hiz-giris button { font: 600 .85rem var(--font-body); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg, #fff); cursor: pointer; }
+.hiz-giris .hizli { display: flex; gap: 4px; }
+.hiz-giris .hizli button { background: var(--surface); color: var(--accent); padding: 3px 7px; }
+.sahne-hiz { height: 100%; gap: 4px; flex-wrap: nowrap; }
+.sahne-hiz input { width: 88px; font-size: 17px; padding: 2px 6px; height: 28px; background: #fff; color: #14202b; border-color: #9aa7b3; }
+.sahne-hiz > span { font-size: 13px; color: #445; }
+.sahne-hiz button { font-size: 14px; height: 28px; padding: 0 10px; background: #0b5cad; border-color: #0b5cad; color: #fff; }
+.lcd-txt.faz-i { font-size: 15px; }
+
+/* ---------- Ölçümler yüzen paneli ---------- */
+.olcum-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 35;
+  font: 600 .95rem var(--font-body); padding: 10px 16px; border-radius: 22px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg, #fff);
+  box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
+.olcum-fab.on { background: var(--surface); color: var(--accent); }
+.olcum-panel { position: fixed; right: 16px; bottom: 70px; z-index: 36; width: 290px; max-height: calc(100vh - 90px); overflow: auto;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.3); font-size: .88rem; }
+.olcum-panel[hidden] { display: none; }
+.olcum-panel.suruk { opacity: .92; }
+.op-baslik { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; border-bottom: 1px solid var(--line); cursor: move; user-select: none; position: sticky; top: 0; background: var(--surface); z-index: 1; touch-action: none; }
+.op-baslik .mode-tag { font-size: .72rem; padding: 1px 8px; }
+.op-kapat { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.op-kapat:hover { background: var(--surface-2); color: var(--fg); }
+.op-govde { padding: 4px 12px 8px; display: grid; gap: 6px; }
+.op-grup { display: grid; gap: 3px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.op-grup:last-child { border-bottom: 0; padding-bottom: 0; }
+.op-grup h3 { margin: 0; font: 600 .74rem var(--font-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.op-grup h3 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.op-buyuk { font-family: var(--font-data); font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.op-buyuk small { font-size: .8rem; color: var(--muted); }
+.op-ek { font-size: .82rem; color: var(--muted); margin-left: 6px; }
+.op-not { font-size: .76rem; color: var(--muted); }
+.op-dl2, .op-dl3 { display: grid; gap: 2px 10px; margin: 0; }
+.op-dl2 { grid-template-columns: 1fr 1fr; } .op-dl3 { grid-template-columns: 1fr 1fr 1fr; }
+.op-dl2 div, .op-dl3 div { display: grid; }
+.op-dl2 dt, .op-dl3 dt { font-size: .74rem; color: var(--muted); }
+.op-dl2 dd, .op-dl3 dd { margin: 0; font-family: var(--font-data); font-size: .95rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.op-faz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.op-faz > div { display: grid; gap: 2px; }
+.op-fazad { font-size: .74rem; color: var(--muted); }
+.op-faz b { font: 400 1.15rem var(--font-data); font-variant-numeric: tabular-nums; }
+.op-bar { display: block; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.op-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+.op-bar i.asim { background: var(--bad); }
+@media (max-width: 640px) {
+  .olcum-panel { left: 8px; right: 8px; bottom: 64px; width: auto; max-height: 55vh; }
+  .op-baslik { cursor: default; }
+}
