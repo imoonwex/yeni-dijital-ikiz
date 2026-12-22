@@ -22,6 +22,8 @@ function opAcKapa(ac) {
   $("#olcumPanel").hidden = !ac;
   $("#btnOlcum").setAttribute("aria-expanded", ac);
   $("#btnOlcum").classList.toggle("on", ac);
+  $("#btnOlcum").textContent = ac ? "📟 Ölçümler açık ✕" : "📟 Ölçümler";
+  $("#btnOlcum").title = ac ? "Ölçüm penceresini kapat" : "Anlık ölçümleri küçük pencerede göster";
   if (ac) { opKonum(); olcumPanelGuncelle(ozet()); }
   opSakla();
 }

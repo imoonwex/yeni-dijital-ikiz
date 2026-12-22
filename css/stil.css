@@ -354,9 +354,19 @@ dialog#yardim::backdrop { background: rgba(5, 12, 20, .55); }
 
 /* ---------- Ölçümler yüzen paneli ---------- */
 .olcum-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 35;
-  font: 600 .95rem var(--font-body); padding: 10px 16px; border-radius: 22px; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg, #fff);
+  font: 600 .95rem var(--font-body); padding: 10px 16px; border-radius: 22px; border: 2px solid #c9d3dc; background: #ffffff; color: #14202b;
   box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; }
-.olcum-fab.on { background: var(--surface); color: var(--accent); }
+/* açıkken belirgin biçimde farklı: yeşil dolgu, kalın çerçeve ve "açık ✕" etiketi */
+/* açıkken lacivert dolgu (pencerenin başlığıyla aynı) */
+.olcum-fab.on { background: #0b2f57; border: 2px solid #5aa7f2; color: #fff; box-shadow: 0 0 0 4px rgba(90,167,242,.35), 0 6px 18px rgba(0,0,0,.25); }
+/* Ölçüm penceresi sayfadan ayırt edilsin: kalın renkli çerçeve, renkli başlık, belirgin gölge */
+/* mavi–lacivert: lacivert başlık (üst barla aynı ton), mavi çerçeve */
+#olcumPanel.olcum-panel { border: 3px solid #2f7fd0; box-shadow: 0 0 0 4px rgba(47,127,208,.28), 0 18px 48px rgba(0,0,0,.38); }
+#olcumPanel .op-baslik { background: #0b2f57; color: #ffffff; border-bottom-color: #0b2f57; }
+#olcumPanel .op-baslik .op-kapat { color: #cfe2f5; }
+#olcumPanel .op-baslik .op-kapat:hover { background: rgba(255,255,255,.15); color: #fff; }
+#olcumPanel .op-baslik .mode-tag { background: rgba(255,255,255,.14); color: #e3effb; border-color: rgba(255,255,255,.35); }
+.olcum-panel .op-govde { background: var(--surface); }
 .olcum-panel { position: fixed; right: 16px; bottom: 70px; z-index: 36; width: 290px; max-height: calc(100vh - 90px); overflow: auto;
   background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.3); font-size: .88rem; }
 .olcum-panel[hidden] { display: none; }
@@ -390,3 +400,11 @@ dialog#yardim::backdrop { background: rgba(5, 12, 20, .55); }
   .olcum-panel { left: 8px; right: 8px; bottom: 64px; width: auto; max-height: 55vh; }
   .op-baslik { cursor: default; }
 }
+/* Ölçüm penceresi temadan bağımsız açık mavi zeminli (koyu temada da) */
+#olcumPanel.olcum-panel { --surface: #e3effb; --surface-2: #d2e4f6; --fg: #14202b; --muted: #4f6478; --line: #b4cce3;
+  --accent: #0a5cad; --accent-fg: #ffffff; --ok: #2f8a4a; --bad: #c43d2b; background: #e3effb; color: #14202b; color-scheme: light; }
+#olcumPanel .hiz-giris input { background: #ffffff; }
+/* lacivert başlıkta mod etiketi: dolu ve okunur renkler */
+#olcumPanel .op-baslik .mode-tag.gen { background: #5cc27a; color: #06121e; border-color: #5cc27a; }
+#olcumPanel .op-baslik .mode-tag.mot { background: #f2a04f; color: #06121e; border-color: #f2a04f; }
+#olcumPanel .op-baslik .mode-tag.sync { background: #5aa7f2; color: #06121e; border-color: #5aa7f2; }
